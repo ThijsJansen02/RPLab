@@ -35,7 +35,7 @@ namespace RPLab {
 		}
 
 		static PH::LabCore::SceneComponentDescription createDescription();
-
+		PH::bool32 phase;
 		FilterArray* filterarray;
 	};
 }

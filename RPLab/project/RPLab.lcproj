@@ -1,20 +1,69 @@
 openviews:
-  - viewname: PlotView
-    instanceid: 2476783826
-    viewdata: ~
-  - viewname: PlotView
-    instanceid: 3304554628
-    viewdata: ~
+  - viewname: Scene Hierarchy View
+    viewdisplayname: Scene Hierarchy View
+    instanceid: 509503774
+    viewdata: 0
   - viewname: Red Pitaya DSP
-    instanceid: 1848923169
+    viewdisplayname: Red Pitaya DSP
+    instanceid: 3151175274
     viewdata:
       SSHconnection: 1248383718
       FilterArray: 48234800
       decimation: 1
       autoupdate: false
-  - viewname: Scene Hierarchy View
-    instanceid: 2507548288
-    viewdata: 3639669656
+  - viewname: SSH connections
+    viewdisplayname: SSH connections
+    instanceid: 53027631
+    viewdata:
+      current: 1248383718
+  - viewname: Plot view
+    viewdisplayname: Magnitude
+    instanceid: 3788312367
+    viewdata:
+      scene:
+        entities:
+          - components:
+              Tag:
+                name: New Entity
+                id: 459529951
+              IIR filter array:
+                filterarray: 48234800
+                drawphase: 0
+          - components:
+              2D Grid PLT: No data
+      sceneid: 223341161
+      logx: 1
+      logy: 0
+      xunit: Hz
+      yunit: dB
+      xlock: 2761350319
+      camera:
+        domain: [2.250133, 5.3113937, 26.72937, -16.440382]
+        position: [0, 0]
+  - viewname: Plot view
+    viewdisplayname: Phase
+    instanceid: 2761350319
+    viewdata:
+      scene:
+        entities:
+          - components:
+              Tag:
+                name: New Entity
+                id: 3887423859
+              IIR filter array:
+                filterarray: 48234800
+                drawphase: 1
+          - components:
+              2D Grid PLT: No data
+      sceneid: 1658709985
+      logx: 1
+      logy: 0
+      xunit: Hz
+      yunit: rad
+      xlock: 3788312367
+      camera:
+        domain: [2.250133, 5.3113937, 1.5489274, -1.6536562]
+        position: [0, 0]
 includedassets:
   - descriptionid: 29865986986789675
     includedassets:
@@ -32,6 +81,12 @@ includedassets:
       []
   - descriptionid: 6498485161872
     includedassets:
+      - assetid: 1937277113
+        assetdescriptionid: 6498485161872
+        filepath: assets/SSH//rp-f083c2.local.lcssh
+        flags: 1
+        references:
+          - rp-f083c2.local
       - assetid: 1248383718
         assetdescriptionid: 6498485161872
         filepath: assets/SSH/rp-f06d2e.local.lcssh

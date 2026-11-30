@@ -79,6 +79,34 @@ void writebits(uint32_t offset, uint32_t value, uint32_t nbits, volatile uint32_
     *target = *target | insert;
 }
 
+void toggleUserReset(volatile uint32_t* gpio, uint32_t timing_ns = 1000) {
+
+    writebit(0, 1, &gpio[GPIO_DATA1 / 4]);
+
+    //create timing struct
+    timespec ts{};
+    ts.tv_sec = 0;
+    ts.tv_nsec = timing_ns;
+
+    //timing result TODO: figure out if the wait actually happened
+    timespec rem{};
+
+    //sleep to make sure the FPGA has read the values in the GPIO buffer
+    nanosleep(&ts, &rem);
+
+    writebit(0, 0, &gpio[GPIO_DATA1 / 4]);
+
+    //create timing struct
+    ts.tv_sec = 0;
+    ts.tv_nsec = timing_ns;
+
+    //timing result TODO: figure out if the wait actually happened
+
+
+    //sleep to make sure the FPGA has read the values in the GPIO buffer
+    nanosleep(&ts, &rem);
+}
+
 #define DEBUG_BUILD
 
 void writeCoefficient(volatile uint32_t* gpio, uint32_t value, uint32_t adress, uint32_t timing_ns = 1000) {
@@ -297,6 +325,8 @@ int main (int argc, char **argv) {
                     writeCoefficient(gpio1, p->value, p->address);
                     p++;
                 }
+                
+                toggleUserReset(gpio1);
 
                 releaseShadowBuffer(gpio1);
             }

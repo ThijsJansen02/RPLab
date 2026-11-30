@@ -1,0 +1,9 @@
+assetidentifier:
+  assetid: 1937277113
+  assetdescriptionid: 6498485161872
+  filepath: assets/SSH//rp-f083c2.local.lcssh
+  flags: 1
+  references:
+    - rp-f083c2.local
+asset:
+  remoteIP: rp-f083c2.local

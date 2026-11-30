@@ -83,16 +83,44 @@ namespace RPLab {
 
 	//filter array scene component 
 	bool32 serializeFAcomponent(YAML::Emitter& out, entt::entity entity, LabCore::Scene* scene) {
+		out << YAML::BeginMap;
+
+		auto& FAcomp = scene->registry.get<FilterArraySceneComponent>(entity);
+
+		//if no array is selected there is no filter array
+		if (FAcomp.filterarray) {
+			out << YAML::Key << "filterarray" << YAML::Value << FAcomp.filterarray->id;
+		}
+
+		out << YAML::Key << "drawphase" << YAML::Value << FAcomp.phase;
+
+
+		out << YAML::EndMap;
+		
 		return true;
 	}
 
 
 	bool32 deserializeFAcomponent(YAML::Node in, entt::entity entity, LabCore::Scene* scene) {
+		
+		FilterArraySceneComponent FAcomp{};
+		
+		if (in["filterarray"]) {
+			FAcomp.filterarray = LabCore::getAssetLibrary()->getLoadedAsset<FilterArray>(in["filterarray"].as<Engine::AssetID>());
+		}
+
+		if (in["drawphase"]) {
+			FAcomp.phase = in["drawphase"].as<bool32>();
+		}
+
+		scene->registry.emplace<FilterArraySceneComponent>(entity, FAcomp);
+		
 		return true;
 	}
 
 	bool32 addFAcomponent(entt::entity entity, LabCore::Scene* scene) {
-		FilterArraySceneComponent comp;
+		FilterArraySceneComponent comp{};
+		comp.phase = false;
 		comp.filterarray = nullptr;
 		scene->registry.emplace<FilterArraySceneComponent>(entity, comp);
 		return true;
@@ -106,14 +134,13 @@ namespace RPLab {
 		FAcomp->filterarray = ImGuiext::assetSelecter<FilterArray>("Filter", FAcomp->filterarray, "select filter", LabCore::getAssetLibrary());
 
 		ImGui::DragFloat("line thickness", &linethickness, linethickness * 0.01);
+		ImGui::Checkbox("draw phase", (bool*)&FAcomp->phase);
 
 		return true;
 	}
 
 	bool32 hasFAcomponent(entt::entity entity, LabCore::Scene* scene) {
 		return scene->registry.any_of<FilterArraySceneComponent>(entity);
-
-		return true;
 	}
 	
 	//returns the magnitude of the filter at omega
@@ -142,7 +169,7 @@ namespace RPLab {
 	}
 
 
-	void drawFilterArray(const FilterArray& filterarray, LabCore::Scene::RenderProperties* renderproperties) {
+	void drawFilterArray(const FilterArray& filterarray, LabCore::Scene::RenderProperties* renderproperties, bool drawphase) {
 
 		LabCorePLT::PlotView::Settings* settings = LabCorePLT::getCurrentPlotViewSettings();
 		Engine::ArrayList<IIRcoefficients_2nd_Order> filtercoeffs = Engine::ArrayList<IIRcoefficients_2nd_Order>::create(filterarray.filters.getCount());
@@ -167,12 +194,22 @@ namespace RPLab {
 				x_hz = Base::powReal64(10.0f, x_hz);
 			}
 
-			real64 out = 1.0;
-			for (auto& c : filtercoeffs) {
-				out *= filterMagnitude(x_hz, c);
+			glm::vec2 newsample = { 0.0f, 0.0f };
+			if (drawphase) {
+				real64 out = 0.0f;
+				for (auto& c : filtercoeffs) {
+					out += filterPhase(x_hz, c);
+				}
+				newsample = { x, out };
 			}
+			else {
+				real64 out = 1.0;
+				for (auto& c : filtercoeffs) {
+					out *= filterMagnitude(x_hz, c);
+				}
 
-			glm::vec2 newsample = { x, 20 * log10f(out) };
+				newsample = { x, 20 * log10f(out) };
+			}
 
 			//Engine::INFO << "prev: " << lastsample.x << "new: " << newsample.x << "\n";
 
@@ -195,7 +232,7 @@ namespace RPLab {
 				continue;
 			}
 
-			drawFilterArray(*FAcomp->filterarray, renderproperties);
+			drawFilterArray(*FAcomp->filterarray, renderproperties, FAcomp->phase);
 		}
 		return true;
 	}
