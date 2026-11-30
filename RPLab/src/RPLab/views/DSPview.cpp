@@ -5,6 +5,10 @@
 #include <labcore-ssh/views/ConnectionView.h>
 #include "../assets/DataFrame.h"
 
+#include <LabCore/imgui/extensions.h>
+
+#include <labcore-plt/views/PlotView.h>
+
 #include "RpServerConnection.h"
 
 
@@ -17,15 +21,12 @@ namespace RPLab {
 	const char* Biquad4xFilename = "Biquad24bit4x.bit.bin";
 
 	void drawServerConnectionUI(View* view) {
-		view->redpitaya = ImGuiext::assetSelecter<LabCoreSSH::Connection>("red pitaya", view->redpitaya, "select connection", LabCore::getAssetLibrary());
+
+		view->redpitaya = PH::ImGuiext::assetSelecter<LabCoreSSH::Connection>("red pitaya", view->redpitaya, "select connection", LabCore::getAssetLibrary());
 		ImGui::SameLine();
 
 		if (ImGui::Button("create")) {
 			LabCoreSSH::openCreateConnectionPopup();
-		}
-
-		if (ImGui::Button("test")) {
-			createDataFrameFromCSVPath("S:\\00-projects\\opencavity\\00-projects\\20260911-Luuk_resonance_compensation\\20261127_pulse-tube-comparison\\04_25kHz_very_low_gain_20261127_140957_Traces.csv");
 		}
 
 		if (view->redpitaya) {
@@ -57,17 +58,29 @@ namespace RPLab {
 #define FPGA_SAMPLESPEED 125000000
 
 	static PH::bool32 drawView(View* view) {
+
+		ImGui::SeparatorText("Red pitaya Server");
+
 		drawServerConnectionUI(view);
+
+		ImGui::SeparatorText("display settings");
+		
+		if (ImGui::TreeNodeEx("settings")) {
+			view->phaseview = LabCore::ImGuiext::viewSelector("phase view", view->phaseview, LabCorePLT::PlotView::getViewTypeName());
+			view->magnitudeview = LabCore::ImGuiext::viewSelector("magnitude view", view->magnitudeview, LabCorePLT::PlotView::getViewTypeName());
+
+			ImGui::TreePop();
+		}
 		
 		ImGui::SeparatorText("Filter");
 
-		view->filterarry = ImGuiext::assetSelecter("Filter", view->filterarry, "select filter", LabCore::getAssetLibrary());
+		view->filterarry = PH::ImGuiext::assetSelecter("Filter", view->filterarry, "select filter", LabCore::getAssetLibrary());
 		ImGui::SameLine();
 		if (ImGui::Button("Create new filter")) {
 			openFilterCreatePopup = true;
 		}
 
-		if (ImGui::TreeNodeEx("Filer Settings", ImGuiTreeNodeFlags_DefaultOpen)) {
+		if (ImGui::TreeNodeEx("Filter Settings", ImGuiTreeNodeFlags_DefaultOpen)) {
 
 			ImGui::InputInt("Decimation", &view->decimation);
 			ImGui::Checkbox("Auto update", &view->autoupdate);
@@ -115,8 +128,8 @@ namespace RPLab {
 			static Engine::String directory = Engine::String::create("assets/IIRFilters");
 			static Engine::String name = Engine::String::create("filter");
 			
-			ImGuiext::FilePath("Directory", &directory, "", LabCore::getCurrentProjectDir().getC_Str(), PH_DIALOG_PATHMUSTEXIST);
-			ImGuiext::Input("Filename", &name);
+			PH::ImGuiext::FilePath("Directory", &directory, "", LabCore::getCurrentProjectDir().getC_Str(), PH_DIALOG_PATHMUSTEXIST);
+			PH::ImGuiext::Input("Filename", &name);
 
 
 			if (ImGui::Button("create")) {
@@ -167,6 +180,24 @@ namespace RPLab {
 		return true;
 	}
 
+	void checkUpdatePhaseView(View* dspview, ViewID viewid) {
+		LabCore::ViewInstance* plotview = LabCore::getViewInstanceWithID(viewid);
+
+		if (!plotview) {
+			return;
+		}
+
+
+	}
+
+	void checkUpdateMagView(View* dspview, ViewID viewid) {
+		LabCore::ViewInstance* plotview = LabCore::getViewInstanceWithID(viewid);
+
+		if (!plotview) {
+			return;
+		}
+	}
+
 	static PH::bool32 deserializeView(View* data, const YAML::Node& node) {
 		
 		instantiateView(data);
@@ -186,6 +217,14 @@ namespace RPLab {
 		if (node["autoupdate"]) {
 			data->autoupdate = node["autoupdate"].as<bool>();
 		}
+		if (node["phaseview"]) {
+			data->phaseview = node["phaseview"].as<LabCore::ViewID>();
+		}
+
+		if (node["magview"]) {
+			data->magnitudeview = node["magview"].as<LabCore::ViewID>();
+		}
+
 		return true;
 	}
 
@@ -198,6 +237,9 @@ namespace RPLab {
 		if (view->filterarry) {
 			out << YAML::Key << "FilterArray" << YAML::Value << view->filterarry->id;
 		}
+		out << YAML::Key << "phaseview" << YAML::Value << view->phaseview;
+		out << YAML::Key << "magview" << YAML::Value << view->magnitudeview;
+
 		out << YAML::Key << "decimation" << YAML::Value << view->decimation;
 		out << YAML::Key << "autoupdate" << YAML::Value << view->autoupdate;
 		out << YAML::EndMap;

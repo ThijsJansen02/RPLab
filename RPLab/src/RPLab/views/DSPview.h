@@ -2,6 +2,7 @@
 #include <LabCore/LabCoreAPI.h>
 #include <labcore-ssh/assets/Connection.h>
 #include "../assets/FilterArray.h"
+#include <LabCore/View.h>
 
 using namespace PH;
 using namespace PH::LabCore;
@@ -14,6 +15,9 @@ namespace RPLab {
 		uint32 server;
 		
 		FilterArray* filterarry;
+
+		PH::LabCore::ViewID phaseview;
+		PH::LabCore::ViewID magnitudeview;
 
 		bool autoupdate;
 		int32 decimation;

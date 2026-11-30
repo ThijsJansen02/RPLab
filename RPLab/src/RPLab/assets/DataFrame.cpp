@@ -38,9 +38,9 @@ namespace RPLab
 
 			Base::SubString stream = Base::SubString::create((char*)f.data, f.size);
 
-			auto header = stream.getTillLast('%');
+			auto header = stream.getTillLast('%').moveTail(-1);
 			stream = stream.getFromLast('%');
-			auto columnames = stream.getTill('\n');
+			auto columnames = stream.getTill('\n').moveHead(1);
 
 			auto columns = stream.getFrom('\n').moveHead(1);
 
@@ -95,6 +95,7 @@ namespace RPLab
 			result.columncount = ncolumns;
 			result.source_path = Engine::String::create(path);
 			
+			PH::Platform::unloadFile(&f);
 			Engine::ArrayList<real64>::destroy(&data);
 
 			return result;

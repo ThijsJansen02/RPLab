@@ -2,14 +2,16 @@ openviews:
   - viewname: Scene Hierarchy View
     viewdisplayname: Scene Hierarchy View
     instanceid: 509503774
-    viewdata: 4164660914
+    viewdata: 0
   - viewname: Red Pitaya DSP
     viewdisplayname: Red Pitaya DSP
     instanceid: 3151175274
     viewdata:
       SSHconnection: 1248383718
       FilterArray: 48234800
-      decimation: 1
+      phaseview: 3962886546
+      magview: 1403932697
+      decimation: 4
       autoupdate: false
   - viewname: SSH connections
     viewdisplayname: SSH connections
@@ -17,30 +19,31 @@ openviews:
     viewdata:
       current: 1248383718
   - viewname: Plot view
-    viewdisplayname: Magbitude
+    viewdisplayname: Magnitude
     instanceid: 1403932697
     viewdata:
       scene:
         entities:
           - components:
+              {}
+          - components:
               Tag:
-                name: New Entity
+                name: "grid & data frame"
                 id: 301292158
+              2D Grid PLT:
+                Grid: No data
               Data Frame:
                 xcolumn: 0
                 ycolumn: 1
                 dataframe: 3765775531
-          - components:
-              2D Grid PLT:
-                Grid: No data
       sceneid: 4164660914
-      logx: 1
+      logx: 0
       logy: 0
-      xunit: ""
-      yunit: ""
+      xunit: Hz
+      yunit: dB
       xlock: 3962886546
       camera:
-        domain: [4.271535, 4.535298, 15.730236, -26.989063]
+        domain: [19841.346, 32037.912, 5.171468, -19.975946]
         position: [0, 0]
   - viewname: Plot view
     viewdisplayname: Phase
@@ -50,28 +53,28 @@ openviews:
         entities:
           - components:
               Tag:
-                name: Grid
-                id: 1718455593
-          - components:
-              {}
-          - components:
-              Tag:
                 name: Data Frame
                 id: 2629460598
-              2D Grid PLT:
-                Grid: No data
               Data Frame:
                 xcolumn: 0
                 ycolumn: 2
                 dataframe: 3765775531
+          - components:
+              {}
+          - components:
+              Tag:
+                name: Grid
+                id: 1718455593
+              2D Grid PLT:
+                Grid: No data
       sceneid: 314387489
-      logx: 1
+      logx: 0
       logy: 0
-      xunit: ""
-      yunit: ""
+      xunit: Hz
+      yunit: rad
       xlock: 1403932697
       camera:
-        domain: [4.271535, 4.535298, 44.07449, -83.28398]
+        domain: [19841.346, 32037.912, 49.757984, -90.37357]
         position: [0, 0]
 includedassets:
   - descriptionid: 29865986986789675
