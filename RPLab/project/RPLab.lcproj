@@ -2,7 +2,7 @@ openviews:
   - viewname: Scene Hierarchy View
     viewdisplayname: Scene Hierarchy View
     instanceid: 509503774
-    viewdata: 0
+    viewdata: 4164660914
   - viewname: Red Pitaya DSP
     viewdisplayname: Red Pitaya DSP
     instanceid: 3151175274
@@ -17,52 +17,61 @@ openviews:
     viewdata:
       current: 1248383718
   - viewname: Plot view
-    viewdisplayname: Magnitude
-    instanceid: 3788312367
+    viewdisplayname: Magbitude
+    instanceid: 1403932697
     viewdata:
       scene:
         entities:
           - components:
               Tag:
                 name: New Entity
-                id: 459529951
-              IIR filter array:
-                filterarray: 48234800
-                drawphase: 0
+                id: 301292158
+              Data Frame:
+                xcolumn: 0
+                ycolumn: 1
+                dataframe: 3765775531
           - components:
-              2D Grid PLT: No data
-      sceneid: 223341161
+              2D Grid PLT:
+                Grid: No data
+      sceneid: 4164660914
       logx: 1
       logy: 0
-      xunit: Hz
-      yunit: dB
-      xlock: 2761350319
+      xunit: ""
+      yunit: ""
+      xlock: 3962886546
       camera:
-        domain: [2.250133, 5.3113937, 26.72937, -16.440382]
+        domain: [4.271535, 4.535298, 15.730236, -26.989063]
         position: [0, 0]
   - viewname: Plot view
     viewdisplayname: Phase
-    instanceid: 2761350319
+    instanceid: 3962886546
     viewdata:
       scene:
         entities:
           - components:
               Tag:
-                name: New Entity
-                id: 3887423859
-              IIR filter array:
-                filterarray: 48234800
-                drawphase: 1
+                name: Grid
+                id: 1718455593
           - components:
-              2D Grid PLT: No data
-      sceneid: 1658709985
+              {}
+          - components:
+              Tag:
+                name: Data Frame
+                id: 2629460598
+              2D Grid PLT:
+                Grid: No data
+              Data Frame:
+                xcolumn: 0
+                ycolumn: 2
+                dataframe: 3765775531
+      sceneid: 314387489
       logx: 1
       logy: 0
-      xunit: Hz
-      yunit: rad
-      xlock: 3788312367
+      xunit: ""
+      yunit: ""
+      xlock: 1403932697
       camera:
-        domain: [2.250133, 5.3113937, 1.5489274, -1.6536562]
+        domain: [4.271535, 4.535298, 44.07449, -83.28398]
         position: [0, 0]
 includedassets:
   - descriptionid: 29865986986789675
@@ -76,6 +85,14 @@ includedassets:
   - descriptionid: 8122762271555803
     includedassets:
       []
+  - descriptionid: 29865986986789676
+    includedassets:
+      - assetid: 3765775531
+        assetdescriptionid: 29865986986789676
+        filepath: assets/dataframes//04_25kHz_low_gain_20261127_135123_Traces.rpdataframe
+        flags: 1
+        references:
+          - /04_25kHz_low_gain_20261127_135123_Traces
   - descriptionid: 6544691651984941516
     includedassets:
       []

@@ -3,6 +3,7 @@
 #include <LabCore/LabCoreAPI.h>
 #include <Engine/imgui/extensions.h>
 #include <labcore-ssh/views/ConnectionView.h>
+#include "../assets/DataFrame.h"
 
 #include "RpServerConnection.h"
 
@@ -21,6 +22,10 @@ namespace RPLab {
 
 		if (ImGui::Button("create")) {
 			LabCoreSSH::openCreateConnectionPopup();
+		}
+
+		if (ImGui::Button("test")) {
+			createDataFrameFromCSVPath("S:\\00-projects\\opencavity\\00-projects\\20260911-Luuk_resonance_compensation\\20261127_pulse-tube-comparison\\04_25kHz_very_low_gain_20261127_140957_Traces.csv");
 		}
 
 		if (view->redpitaya) {
