@@ -25,17 +25,23 @@ openviews:
       scene:
         entities:
           - components:
-              {}
+              Tag:
+                name: filter array
+                id: 4136441917
+              IIR filter array:
+                filterarray: 48234800
+                drawphase: 0
           - components:
               Tag:
                 name: "grid & data frame"
                 id: 301292158
-              2D Grid PLT:
-                Grid: No data
               Data Frame:
                 xcolumn: 0
                 ycolumn: 1
                 dataframe: 3765775531
+          - components:
+              2D Grid PLT:
+                Grid: No data
       sceneid: 4164660914
       logx: 0
       logy: 0
@@ -43,7 +49,7 @@ openviews:
       yunit: dB
       xlock: 3962886546
       camera:
-        domain: [19841.346, 32037.912, 5.171468, -19.975946]
+        domain: [40320.61, 60372.49, 0.9822035, -2.3763714]
         position: [0, 0]
   - viewname: Plot view
     viewdisplayname: Phase
@@ -53,20 +59,20 @@ openviews:
         entities:
           - components:
               Tag:
-                name: Data Frame
-                id: 2629460598
-              Data Frame:
-                xcolumn: 0
-                ycolumn: 2
-                dataframe: 3765775531
+                name: Grid
+                id: 1718455593
           - components:
               {}
           - components:
               Tag:
-                name: Grid
-                id: 1718455593
+                name: Data Frame
+                id: 2629460598
               2D Grid PLT:
                 Grid: No data
+              Data Frame:
+                xcolumn: 0
+                ycolumn: 2
+                dataframe: 3765775531
       sceneid: 314387489
       logx: 0
       logy: 0
@@ -74,7 +80,7 @@ openviews:
       yunit: rad
       xlock: 1403932697
       camera:
-        domain: [19841.346, 32037.912, 49.757984, -90.37357]
+        domain: [40320.61, 60372.49, 57.141113, -82.99041]
         position: [0, 0]
 includedassets:
   - descriptionid: 29865986986789675
