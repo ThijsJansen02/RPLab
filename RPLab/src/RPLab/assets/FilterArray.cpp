@@ -127,6 +127,7 @@ namespace RPLab {
 	}
 
 
+	int32 draggingfilter = -1;
 	real32 linethickness = 0.7;
 
 	bool32 drawFAcomponentUI(entt::entity entity, LabCore::Scene* scene) {
@@ -168,8 +169,59 @@ namespace RPLab {
 		return domainleft + ((x / screensize) * domainsize);
 	}
 
+	real32 filterarrayhandlessize = 6.0f;
 
-	void drawFilterArray(const FilterArray& filterarray, LabCore::Scene::RenderProperties* renderproperties, bool drawphase) {
+	static glm::vec2 getWorldSpaceMousePos() {
+		glm::vec2 mousepos_ss = LabCore::getViewMousePos();
+		glm::vec2 mousepos_ws = LabCorePLT::screenSpaceToWorldSpace(mousepos_ss, LabCore::getCurrentSceneProperties()->cameraproperties.domain, LabCore::getCurrentSceneProperties()->renderproperties.viewportsize);
+		return mousepos_ws;
+	}
+
+	void drawFilterArrayHandles(FilterArray& filterarray, LabCore::Scene::CameraProperties* cameraproperties, uint32 id) {
+		LabCorePLT::PlotView::Settings* settings = LabCorePLT::getCurrentPlotViewSettings();
+		Engine::BatchRenderer2D* renderer = LabCore::getRenderer2D();
+
+		Engine::Box2D domain = cameraproperties->domain;
+
+		if ((uint32)settings->selected == id && draggingfilter >= 0) {
+			if (!Engine::Events::isMouseButtonPressed(PH_LMBUTTON)) {
+				draggingfilter = -1;
+			}
+			else {
+				glm::vec2 mpws = getWorldSpaceMousePos();
+			
+				if (settings->logx) {
+					mpws.x = Base::powReal32(10.0f, mpws.x);
+				}
+
+				if (settings->logy) {
+					mpws.y = Base::powReal32(10.0f, mpws.y);
+				}
+
+				filterarray.filters[draggingfilter].params.cqg.cutoff = mpws.x;
+				filterarray.filters[draggingfilter].params.cqg.Gain = mpws.y;
+			}
+
+		}
+
+		for (auto& f : filterarray.filters) {
+			if (f.type == FilterType::NOTCH) {
+				glm::vec3 handleposition = { f.params.cqg.cutoff, f.params.cqg.Gain, 2.0f };
+				if (settings->logx) {
+					handleposition.x = log10f(handleposition.x);
+				}
+
+				glm::vec2 radius = glm::inverse(glm::mat2(cameraproperties->worldtoscreen)) * glm::vec2(filterarrayhandlessize);
+				renderer->drawCircle(handleposition, 0.0f, radius, id);
+
+
+
+				//renderer->drawLine({ handleposition.x, domain.bottom }, { handleposition.x, domain.top }, 2.0f, 0.7f, glm::mat2(renderproperties->camera.worldtoscreen), glm::vec4(1.0f));
+			}
+		}
+	}
+
+	void drawFilterArray(const FilterArray& filterarray, LabCore::Scene::Properties* properties, bool drawphase) {
 
 		LabCorePLT::PlotView::Settings* settings = LabCorePLT::getCurrentPlotViewSettings();
 		Engine::ArrayList<IIRcoefficients_2nd_Order> filtercoeffs = Engine::ArrayList<IIRcoefficients_2nd_Order>::create(filterarray.filters.getCount());
@@ -183,10 +235,10 @@ namespace RPLab {
 		glm::vec2 lastsample = { 0.0, 0.0 };
 
 		uint32 xpixel = 0;
-		while (xpixel < (uint32)renderproperties->viewportsize.x) {
+		while (xpixel < (uint32)properties->renderproperties.viewportsize.x) {
 
-			Engine::Box2D domain = renderproperties->camera.domain;
-			real64 x = transformScreenSpaceToDomain(xpixel, renderproperties->viewportsize.x, domain.left, domain.right);
+			Engine::Box2D domain = properties->cameraproperties.domain;
+			real64 x = transformScreenSpaceToDomain(xpixel, properties->renderproperties.viewportsize.x, domain.left, domain.right);
 
 			//if the plot settings are log scale than interpret x as a log value
 			real32 x_hz = x;
@@ -198,7 +250,7 @@ namespace RPLab {
 			if (drawphase) {
 				real64 out = 0.0f;
 				for (auto& c : filtercoeffs) {
-					out += filterPhase(x_hz, c);
+					out -= filterPhase(x_hz, c);
 				}
 				newsample = { x, out };
 			}
@@ -213,7 +265,7 @@ namespace RPLab {
 
 			//Engine::INFO << "prev: " << lastsample.x << "new: " << newsample.x << "\n";
 
-			renderer->drawLine(lastsample, newsample, 2.0f, linethickness, glm::mat2(renderproperties->camera.worldtoscreen), glm::vec4(1.0f));
+			renderer->drawLine(lastsample, newsample, 2.0f, linethickness, glm::mat2(properties->cameraproperties.worldtoscreen), glm::vec4(1.0f));
 
 			lastsample = newsample;
 
@@ -223,7 +275,7 @@ namespace RPLab {
 		Engine::ArrayList<IIRcoefficients_2nd_Order>::destroy(&filtercoeffs);
 	}
 
-	bool32 drawFAcomponent(LabCore::Scene* scene, LabCore::Scene::RenderProperties* renderproperties) {
+	static bool32 drawFAcomponent(LabCore::Scene* scene, LabCore::Scene::Properties* properties) {
 		for (auto& ent : scene->registry.view<FilterArraySceneComponent>()) {
 
 			auto* FAcomp = &scene->registry.get<FilterArraySceneComponent>(ent);
@@ -232,9 +284,54 @@ namespace RPLab {
 				continue;
 			}
 
-			drawFilterArray(*FAcomp->filterarray, renderproperties, FAcomp->phase);
+			drawFilterArray(*FAcomp->filterarray, properties, FAcomp->phase);
+
+			if (!FAcomp->phase) {
+				drawFilterArrayHandles(*FAcomp->filterarray, &properties->cameraproperties, (uint32)ent);
+			}
 		}
 		return true;
+	}
+
+
+
+	bool32 inCircle(glm::vec2 pos, glm::vec2 circlecenter, real32 radius) {
+		real32 d = glm::length(pos - circlecenter);
+		return d < radius;
+	}
+
+	static bool32 componentOnEvent(entt::entity entity, Scene* sc, const PH::Platform::Event& e) {
+		
+		auto& comp = sc->registry.get<FilterArraySceneComponent>(entity);
+		
+		if (e.type == PH_EVENT_TYPE_MOUSEBUTTON_PRESSED) {
+			if (e.lparam == PH_LMBUTTON) {
+
+				glm::vec2 mousepos_ss = getViewMousePos();
+				draggingfilter = -1;
+
+				uint32 filterindex = 0;
+				for (auto& f : comp.filterarray->filters) {
+					if (f.type == FilterType::NOTCH) {
+						glm::vec2 pos = { f.params.cqg.cutoff, f.params.cqg.Gain };
+
+						if (LabCorePLT::getCurrentPlotViewSettings()->logx) {
+							pos.x = log10f(pos.x);
+						}
+
+						pos = LabCore::getCurrentSceneProperties()->cameraproperties.worldtoscreen * glm::vec4(pos, 0.0f, 1.0f);
+
+						if (inCircle(mousepos_ss, pos, filterarrayhandlessize)) {
+							draggingfilter = filterindex;
+							return true;
+						}
+
+						filterindex++;
+					}
+				}
+			}
+		}
+		return false;
 	}
 
 	LabCore::SceneComponentDescription FilterArraySceneComponent::createDescription() {
@@ -245,6 +342,7 @@ namespace RPLab {
 		desc.addComponent = addFAcomponent;
 		desc.drawUI_ = drawFAcomponentUI;
 		desc.drawComponents_ = drawFAcomponent;
+		desc.onEvent_ = componentOnEvent;
 		desc.name = Engine::String::create(FilterArraySceneComponent::getComponentName());
 		return desc;
 	}

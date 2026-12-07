@@ -25,22 +25,30 @@ openviews:
         entities:
           - components:
               Tag:
-                name: filterarray_magnitude
-                id: 837080671
+                name: filter array
+                id: 4136441917
               IIR filter array:
                 filterarray: 48234800
                 drawphase: 0
           - components:
+              Tag:
+                name: "grid & data frame"
+                id: 301292158
+              Data Frame:
+                xcolumn: 0
+                ycolumn: 1
+                dataframe: 3765775531
+          - components:
               2D Grid PLT:
                 Grid: No data
-      sceneid: 1000596506
+      sceneid: 4164660914
       logx: 0
       logy: 0
       xunit: Hz
       yunit: dB
       xlock: 2573710884
       camera:
-        domain: [84098.5, 116438.34, 39.180084, -16.060364]
+        domain: [40320.61, 60372.49, 0.9822035, -2.3763714]
         position: [0, 0]
   - viewname: Plot view
     viewdisplayname: Phase
@@ -50,22 +58,28 @@ openviews:
         entities:
           - components:
               Tag:
-                name: filterarray_phase
-                id: 848814269
-              IIR filter array:
-                filterarray: 48234800
-                drawphase: 1
+                name: Grid
+                id: 1718455593
           - components:
+              {}
+          - components:
+              Tag:
+                name: Data Frame
+                id: 2629460598
               2D Grid PLT:
                 Grid: No data
-      sceneid: 1197383604
+              Data Frame:
+                xcolumn: 0
+                ycolumn: 2
+                dataframe: 3765775531
+      sceneid: 314387489
       logx: 0
       logy: 0
       xunit: Hz
       yunit: rad
       xlock: 2092459566
       camera:
-        domain: [84098.5, 116438.34, 1.7055588, -2.2124534]
+        domain: [40320.61, 60372.49, 57.141113, -82.99041]
         position: [0, 0]
 includedassets:
   - descriptionid: 29865986986789675

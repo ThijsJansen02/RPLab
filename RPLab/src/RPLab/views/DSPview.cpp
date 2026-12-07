@@ -306,6 +306,7 @@ namespace RPLab {
 		if (view->filterarry) {
 			out << YAML::Key << "FilterArray" << YAML::Value << view->filterarry->id;
 		}
+
 		out << YAML::Key << "phaseview" << YAML::Value << view->phaseview;
 		out << YAML::Key << "magview" << YAML::Value << view->magnitudeview;
 
@@ -329,9 +330,6 @@ namespace RPLab {
 
 		d.windowpadding = { 5,5 };
 		d.windowflags = 0;
-
-		//d.deserialize_ = (LabCore::ViewDeserializeFunction)deserializeView;
-		//d.serialize_ = (LabCore::ViewSerializeFunction)serializeView;
 
 		d.name = Engine::String::create("Red Pitaya DSP");
 		d.instancedatasize = sizeof(View);

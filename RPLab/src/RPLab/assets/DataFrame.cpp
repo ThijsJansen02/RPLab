@@ -239,7 +239,7 @@ namespace RPLab
 
 	static real32 thickness = 0.7f;
 
-	static bool32 drawComponent(LabCore::Scene* scene, LabCore::Scene::RenderProperties* renderproperties) {
+	static bool32 drawComponent(LabCore::Scene* scene, LabCore::Scene::Properties* properties) {
 		LabCorePLT::PlotView::Settings* settings = LabCorePLT::getCurrentPlotViewSettings();
 
 		Engine::BatchRenderer2D* renderer = LabCore::getRenderer2D();
@@ -268,7 +268,7 @@ namespace RPLab
 						sample.x = log10(sample.x);
 					}
 
-					renderer->drawLine(lastsample, sample, 4.0f, thickness, glm::mat2(renderproperties->camera.worldtoscreen), glm::vec4(1.0f));
+					renderer->drawLine(lastsample, sample, 4.0f, thickness, glm::mat2(properties->cameraproperties.worldtoscreen), glm::vec4(1.0f));
 
 					lastsample = sample;
 				}
