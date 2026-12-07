@@ -9,6 +9,8 @@
 
 #include <labcore-plt/views/PlotView.h>
 
+#include <labcore-plt/views/PlotView.h>
+
 #include "RpServerConnection.h"
 
 
@@ -19,6 +21,14 @@ namespace RPLab {
 	bool32 openFilterCreatePopup = false;
 
 	const char* Biquad4xFilename = "Biquad24bit4x.bit.bin";
+
+	void checkUpdatePhaseView(View* dspview, ViewID viewid);
+	void checkUpdateMagView(View* dspview, ViewID viewid);
+
+	void checkUpdatePlotViews(View* dspview) {
+		checkUpdatePhaseView(dspview, dspview->phaseview);
+		checkUpdateMagView(dspview, dspview->magnitudeview);
+	}
 
 	void drawServerConnectionUI(View* view) {
 
@@ -66,15 +76,32 @@ namespace RPLab {
 		ImGui::SeparatorText("display settings");
 		
 		if (ImGui::TreeNodeEx("settings")) {
+
+			LabCore::ViewID oldviewid = view->phaseview;
 			view->phaseview = LabCore::ImGuiext::viewSelector("phase view", view->phaseview, LabCorePLT::PlotView::getViewTypeName());
+			if (view->phaseview != oldviewid) {
+				checkUpdatePhaseView(view, view->phaseview);
+			}
+
+			oldviewid = view->magnitudeview;
 			view->magnitudeview = LabCore::ImGuiext::viewSelector("magnitude view", view->magnitudeview, LabCorePLT::PlotView::getViewTypeName());
+			if (view->magnitudeview != oldviewid) {
+				checkUpdateMagView(view, view->magnitudeview);
+			}
+
 
 			ImGui::TreePop();
 		}
 		
 		ImGui::SeparatorText("Filter");
-
+		
+		FilterArray* oldfilter = view->filterarry;
 		view->filterarry = PH::ImGuiext::assetSelecter("Filter", view->filterarry, "select filter", LabCore::getAssetLibrary());
+		if (oldfilter != view->filterarry) {
+			checkUpdatePlotViews(view);
+		}
+
+
 		ImGui::SameLine();
 		if (ImGui::Button("Create new filter")) {
 			openFilterCreatePopup = true;
@@ -157,7 +184,10 @@ namespace RPLab {
 
 	static PH::bool32 updateView(View* view) {
 
-
+		if (view->firstframe) {
+			view->firstframe = false;
+			checkUpdatePlotViews(view);
+		}
 		return true;
 	}
 
@@ -168,6 +198,8 @@ namespace RPLab {
 		view->server = 0;
 		view->filterarry = nullptr;
 		view->decimation = 1;
+		view->autoupdate = false;
+		view->firstframe = true;
 		return true;
 	}
 
@@ -180,22 +212,59 @@ namespace RPLab {
 		return true;
 	}
 
-	void checkUpdatePhaseView(View* dspview, ViewID viewid) {
-		LabCore::ViewInstance* plotview = LabCore::getViewInstanceWithID(viewid);
+	static LabCorePLT::PlotView* getPlotView(ViewID viewid) {
+		LabCore::ViewInstance* plotviewinst = LabCore::getViewInstanceWithID(viewid);
 
-		if (!plotview) {
-			return;
+		if (!plotviewinst) {
+			return nullptr;
 		}
 
+		if (!plotviewinst->instancedata) {
+			return nullptr;
+		}
 
+		LabCorePLT::PlotView* plotview = (LabCorePLT::PlotView*)plotviewinst->instancedata;
+		return plotview;
+	}
+
+	const char* phase_entity_tag = "filterarray_phase";
+	const char* mag_entity_tag = "filterarray_magnitude";
+
+	void checkUpdatePhaseView(View* dspview, ViewID viewid) {
+	
+		LabCorePLT::PlotView* plotview = getPlotView(viewid);
+		entt::entity ent = LabCore::getEntityByTag(&plotview->scene, phase_entity_tag);
+	
+		if (ent == entt::null) {
+			ent = LabCore::createEntity(&plotview->scene, phase_entity_tag);
+		}
+
+		if (!LabCore::hasComponent<FilterArraySceneComponent>(&plotview->scene, ent)) {
+			LabCore::addComponent<FilterArraySceneComponent>(&plotview->scene, ent, {});
+		}
+
+		FilterArraySceneComponent* comp = &LabCore::getComponent<FilterArraySceneComponent>(&plotview->scene, ent);
+
+		comp->filterarray = dspview->filterarry;
+		comp->phase = true;
 	}
 
 	void checkUpdateMagView(View* dspview, ViewID viewid) {
-		LabCore::ViewInstance* plotview = LabCore::getViewInstanceWithID(viewid);
+		LabCorePLT::PlotView* plotview = getPlotView(viewid);
+		entt::entity ent = LabCore::getEntityByTag(&plotview->scene, mag_entity_tag);
 
-		if (!plotview) {
-			return;
+		if (ent == entt::null) {
+			ent = LabCore::createEntity(&plotview->scene, mag_entity_tag);
 		}
+
+		if (!LabCore::hasComponent<FilterArraySceneComponent>(&plotview->scene, ent)) {
+			LabCore::addComponent<FilterArraySceneComponent>(&plotview->scene, ent, {});
+		}
+
+		FilterArraySceneComponent* comp = &LabCore::getComponent<FilterArraySceneComponent>(&plotview->scene, ent);
+
+		comp->filterarray = dspview->filterarry;
+		comp->phase = false;
 	}
 
 	static PH::bool32 deserializeView(View* data, const YAML::Node& node) {

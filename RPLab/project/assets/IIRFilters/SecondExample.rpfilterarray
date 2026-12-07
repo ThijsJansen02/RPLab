@@ -1,0 +1,10 @@
+assetidentifier:
+  assetid: 2275080926
+  assetdescriptionid: 29865986986789675
+  filepath: assets/IIRFilters//SecondExample.rpfilterarray
+  flags: 1
+  references:
+    - SecondExample
+asset:
+  IIRFilters:
+    - !!binary "AQAAAAAAAAAAAAAAAIjDQAAAAAAAAFlAAAAAAAAANEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA="

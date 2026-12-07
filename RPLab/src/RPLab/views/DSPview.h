@@ -12,6 +12,7 @@ namespace RPLab {
 	struct DSPview {
 		LabCoreSSH::Connection* redpitaya;
 		
+		bool32 firstframe;
 		uint32 server;
 		
 		FilterArray* filterarry;

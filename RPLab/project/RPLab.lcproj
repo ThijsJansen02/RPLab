@@ -9,72 +9,63 @@ openviews:
     viewdata:
       SSHconnection: 1248383718
       FilterArray: 48234800
-      phaseview: 3962886546
-      magview: 1403932697
+      phaseview: 2573710884
+      magview: 2092459566
       decimation: 4
       autoupdate: false
-  - viewname: SSH connections
-    viewdisplayname: SSH connections
-    instanceid: 53027631
-    viewdata:
-      current: 1248383718
+  - viewname: Scene Hierarchy View
+    viewdisplayname: Scene Hierarchy View
+    instanceid: 2507548288
+    viewdata: 0
   - viewname: Plot view
     viewdisplayname: Magnitude
-    instanceid: 1403932697
+    instanceid: 2092459566
     viewdata:
       scene:
         entities:
           - components:
-              {}
-          - components:
               Tag:
-                name: "grid & data frame"
-                id: 301292158
+                name: filterarray_magnitude
+                id: 837080671
+              IIR filter array:
+                filterarray: 48234800
+                drawphase: 0
+          - components:
               2D Grid PLT:
                 Grid: No data
-              Data Frame:
-                xcolumn: 0
-                ycolumn: 1
-                dataframe: 3765775531
-      sceneid: 4164660914
+      sceneid: 1000596506
       logx: 0
       logy: 0
       xunit: Hz
       yunit: dB
-      xlock: 3962886546
+      xlock: 2573710884
       camera:
-        domain: [19841.346, 32037.912, 5.171468, -19.975946]
+        domain: [84098.5, 116438.34, 39.180084, -16.060364]
         position: [0, 0]
   - viewname: Plot view
     viewdisplayname: Phase
-    instanceid: 3962886546
+    instanceid: 2573710884
     viewdata:
       scene:
         entities:
           - components:
               Tag:
-                name: Data Frame
-                id: 2629460598
-              Data Frame:
-                xcolumn: 0
-                ycolumn: 2
-                dataframe: 3765775531
+                name: filterarray_phase
+                id: 848814269
+              IIR filter array:
+                filterarray: 48234800
+                drawphase: 1
           - components:
-              {}
-          - components:
-              Tag:
-                name: Grid
-                id: 1718455593
               2D Grid PLT:
                 Grid: No data
-      sceneid: 314387489
+      sceneid: 1197383604
       logx: 0
       logy: 0
       xunit: Hz
       yunit: rad
-      xlock: 1403932697
+      xlock: 2092459566
       camera:
-        domain: [19841.346, 32037.912, 49.757984, -90.37357]
+        domain: [84098.5, 116438.34, 1.7055588, -2.2124534]
         position: [0, 0]
 includedassets:
   - descriptionid: 29865986986789675
@@ -85,6 +76,12 @@ includedassets:
         flags: 1
         references:
           - ExampleIIR
+      - assetid: 2275080926
+        assetdescriptionid: 29865986986789675
+        filepath: assets/IIRFilters//SecondExample.rpfilterarray
+        flags: 1
+        references:
+          - SecondExample
   - descriptionid: 8122762271555803
     includedassets:
       []
