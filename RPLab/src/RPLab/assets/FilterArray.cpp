@@ -59,22 +59,30 @@ namespace RPLab {
 
 	bool32 drawFilterArrayUI(FilterArray* filterarray) {
 		uint32 i = 0;
-
 		bool32 r = false;
 
 		for (auto& f : filterarray->filters) {
 			ImGui::PushID(i);
 
 			char buffer[64];
-			sprintf_s(buffer, 64, "filter %d", i);
+			sprintf_s(buffer, 64, "Filter %d", i);
+
 			ImGui::SeparatorText(buffer);
+			ImGui::SameLine();
+			if (ImGui::Button("x"))
+			{
+				filterarray->filters.remove(i);
+			}
+
 			i++;
 			r |= drawIIRFilterUI(&f);
 
 			ImGui::PopID();
 		}
 
-		if (ImGui::Button("add filter")) {
+		ImGui::Separator();
+
+		if (ImGui::Button("Add Filter")) {
 			filterarray->filters.pushBack(createAllPassFilter());
 		}
 
@@ -132,10 +140,10 @@ namespace RPLab {
 
 	bool32 drawFAcomponentUI(entt::entity entity, LabCore::Scene* scene) {
 		auto* FAcomp = &scene->registry.get<FilterArraySceneComponent>(entity);
-		FAcomp->filterarray = ImGuiext::assetSelecter<FilterArray>("Filter", FAcomp->filterarray, "select filter", LabCore::getAssetLibrary());
+		FAcomp->filterarray = ImGuiext::assetSelecter<FilterArray>("Filter", FAcomp->filterarray, "Select Filter", LabCore::getAssetLibrary());
 
-		ImGui::DragFloat("line thickness", &linethickness, linethickness * 0.01);
-		ImGui::Checkbox("draw phase", (bool*)&FAcomp->phase);
+		ImGui::DragFloat("Line Thickness", &linethickness, linethickness * 0.01);
+		ImGui::Checkbox("Draw Phase", (bool*)&FAcomp->phase);
 
 		return true;
 	}

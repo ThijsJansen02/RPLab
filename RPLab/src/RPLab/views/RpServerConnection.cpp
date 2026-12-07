@@ -232,7 +232,8 @@ namespace RPLab {
     void sendFilterArrayToServer24Bit(PH::uint32 serversocket, const RPLab::FilterArray& filter, real64 targetsamplerate) {
         Engine::ArrayList<CoefficientWritePair> writes = Engine::ArrayList<CoefficientWritePair>::create(1);
 
-        uint32 address = 0;
+        constexpr uint32 reserved_addresses = 5;
+        uint32 address = reserved_addresses;
         for (const IIRFilter& f : filter.filters) {
 
             IIRcoefficients_2nd_Order coeffs = calculateBiquadCoefficients(f, targetsamplerate / (2.0f * M_PI));

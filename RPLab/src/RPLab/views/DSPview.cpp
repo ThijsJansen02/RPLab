@@ -40,24 +40,24 @@ namespace RPLab {
 		}
 
 		if (view->redpitaya) {
-			if (ImGui::Button("connect to server")) {
+			if (ImGui::Button("Connect To Server")) {
 				closeServerConnection(view->server);
 				view->server = connectToServer(view->redpitaya->remoteip.getC_Str(), "");
 				if (view->server != 1) {
 					sendRunBitFileRequest(Biquad4xFilename, view->server);
 				}
 			}
-			if (ImGui::TreeNodeEx("Server options")) {
+			if (ImGui::TreeNodeEx("Server Options")) {
 
-				if (ImGui::Button("build server")) {
+				if (ImGui::Button("Build Server")) {
 					buildServerOnRedPitaya("assets/RPserver/", view->redpitaya);
 				}
 
-				if (ImGui::Button("Run server")) {
+				if (ImGui::Button("Run Server")) {
 					runServer(view->redpitaya);
 				}
 
-				if (ImGui::Button("send Server Close")) {
+				if (ImGui::Button("Send Server Close")) {
 					sendServerClose(view->server);
 				}
 				ImGui::TreePop();
@@ -69,64 +69,82 @@ namespace RPLab {
 
 	static PH::bool32 drawView(View* view) {
 
-		ImGui::SeparatorText("Red pitaya Server");
+		ImGui::SeparatorText("Red Pitaya Server");
 
 		drawServerConnectionUI(view);
 
-		ImGui::SeparatorText("display settings");
+		ImGui::SeparatorText("Display Settings");
 		
-		if (ImGui::TreeNodeEx("settings")) {
+		if (ImGui::TreeNodeEx("Settings")) {
 
 			LabCore::ViewID oldviewid = view->phaseview;
-			view->phaseview = LabCore::ImGuiext::viewSelector("phase view", view->phaseview, LabCorePLT::PlotView::getViewTypeName());
+			view->phaseview = LabCore::ImGuiext::viewSelector("Phase View", view->phaseview, LabCorePLT::PlotView::getViewTypeName());
 			if (view->phaseview != oldviewid) {
 				checkUpdatePhaseView(view, view->phaseview);
 			}
 
 			oldviewid = view->magnitudeview;
-			view->magnitudeview = LabCore::ImGuiext::viewSelector("magnitude view", view->magnitudeview, LabCorePLT::PlotView::getViewTypeName());
+			view->magnitudeview = LabCore::ImGuiext::viewSelector("Magnitude View", view->magnitudeview, LabCorePLT::PlotView::getViewTypeName());
 			if (view->magnitudeview != oldviewid) {
 				checkUpdateMagView(view, view->magnitudeview);
 			}
 
+			// TODO: add dataframes to plot view
+			auto dataframes = LabCore::getAssetLibrary()->getAllIdentifiersOfType<RPLab::DataFrame>();
 
 			ImGui::TreePop();
 		}
 		
 		ImGui::SeparatorText("Filter");
 		
-		FilterArray* oldfilter = view->filterarry;
-		view->filterarry = PH::ImGuiext::assetSelecter("Filter", view->filterarry, "select filter", LabCore::getAssetLibrary());
-		if (oldfilter != view->filterarry) {
+		FilterArray* oldfilter = view->filterarray;
+		view->filterarray = PH::ImGuiext::assetSelecter("Filter", view->filterarray, "Select Filter", LabCore::getAssetLibrary());
+		if (oldfilter != view->filterarray) {
 			checkUpdatePlotViews(view);
 		}
 
 
 		ImGui::SameLine();
-		if (ImGui::Button("Create new filter")) {
+		if (ImGui::Button("Create New Filter")) {
 			openFilterCreatePopup = true;
 		}
 
 		if (ImGui::TreeNodeEx("Filter Settings", ImGuiTreeNodeFlags_DefaultOpen)) {
+			static int selected = 0;
 
 			ImGui::InputInt("Decimation", &view->decimation);
-			ImGui::Checkbox("Auto update", &view->autoupdate);
+			ImGui::Checkbox("Auto-Update", &view->autoupdate);
 			ImGui::SameLine();
 			if (ImGui::Button("Update Filter")) {
-				sendFilterArrayToServer24Bit(view->server, *view->filterarry, FPGA_SAMPLESPEED / view->decimation);
+				sendFilterArrayToServer24Bit(view->server, *view->filterarray, FPGA_SAMPLESPEED / view->decimation);
 			}
+
+			// Select filter channel (routes other channel as feedthrough) - FPGA impl. uses two bits to switch input and/or output. b'00 switches neither, b'11 switches both.
+			Engine::ArrayList<CoefficientWritePair> writes = Engine::ArrayList<CoefficientWritePair>::create(1);
+			if (ImGui::RadioButton("CH1", &selected, 0))
+			{
+				writes.pushBack({ (uint32)0, (uint32)0 });
+				sendCoefficientsToServer(view->server, writes.getArray());
+			}
+			ImGui::SameLine();
+			if (ImGui::RadioButton("CH2", &selected, 1))
+			{
+				writes.pushBack({ (uint32)0, (uint32)3 });
+				sendCoefficientsToServer(view->server, writes.getArray());
+			}
+			Engine::ArrayList<CoefficientWritePair>::destroy(&writes);
 
 			ImGui::TreePop();
 		}
 
 		bool32 invalid = false;
 
-		if (view->filterarry) {
-			invalid |= drawFilterArrayUI(view->filterarry);
+		if (view->filterarray) {
+			invalid |= drawFilterArrayUI(view->filterarray);
 		}
 
 		if (invalid && view->autoupdate) {
-			sendFilterArrayToServer24Bit(view->server, *view->filterarry, FPGA_SAMPLESPEED / view->decimation);
+			sendFilterArrayToServer24Bit(view->server, *view->filterarray, FPGA_SAMPLESPEED / view->decimation);
 		}
 
 		return true;
@@ -196,7 +214,7 @@ namespace RPLab {
 		
 		view->redpitaya = nullptr;
 		view->server = 0;
-		view->filterarry = nullptr;
+		view->filterarray = nullptr;
 		view->decimation = 1;
 		view->autoupdate = false;
 		view->firstframe = true;
@@ -227,8 +245,7 @@ namespace RPLab {
 		return plotview;
 	}
 
-	const char* phase_entity_tag = "filterarray_phase";
-	const char* mag_entity_tag = "filterarray_magnitude";
+	const char* filterarray_entity_tag = "filterarray";
 
 	void checkUpdatePhaseView(View* dspview, ViewID viewid) {
 	
@@ -237,10 +254,10 @@ namespace RPLab {
 			return;
 		}
 
-		entt::entity ent = LabCore::getEntityByTag(&plotview->scene, phase_entity_tag);
+		entt::entity ent = LabCore::getEntityByTag(&plotview->scene, filterarray_entity_tag);
 	
 		if (ent == entt::null) {
-			ent = LabCore::createEntity(&plotview->scene, phase_entity_tag);
+			ent = LabCore::createEntity(&plotview->scene, filterarray_entity_tag);
 		}
 
 		if (!LabCore::hasComponent<FilterArraySceneComponent>(&plotview->scene, ent)) {
@@ -249,7 +266,7 @@ namespace RPLab {
 
 		FilterArraySceneComponent* comp = &LabCore::getComponent<FilterArraySceneComponent>(&plotview->scene, ent);
 
-		comp->filterarray = dspview->filterarry;
+		comp->filterarray = dspview->filterarray;
 		comp->phase = true;
 	}
 
@@ -259,10 +276,10 @@ namespace RPLab {
 			return;
 		}
 		
-		entt::entity ent = LabCore::getEntityByTag(&plotview->scene, mag_entity_tag);
+		entt::entity ent = LabCore::getEntityByTag(&plotview->scene, filterarray_entity_tag);
 
 		if (ent == entt::null) {
-			ent = LabCore::createEntity(&plotview->scene, mag_entity_tag);
+			ent = LabCore::createEntity(&plotview->scene, filterarray_entity_tag);
 		}
 
 		if (!LabCore::hasComponent<FilterArraySceneComponent>(&plotview->scene, ent)) {
@@ -271,7 +288,7 @@ namespace RPLab {
 
 		FilterArraySceneComponent* comp = &LabCore::getComponent<FilterArraySceneComponent>(&plotview->scene, ent);
 
-		comp->filterarray = dspview->filterarry;
+		comp->filterarray = dspview->filterarray;
 		comp->phase = false;
 	}
 
@@ -284,7 +301,7 @@ namespace RPLab {
 		}
 
 		if (node["FilterArray"]) {
-			data->filterarry = LabCore::getAssetLibrary()->getLoadedAsset<FilterArray>(node["FilterArray"].as<Engine::AssetID>());
+			data->filterarray = LabCore::getAssetLibrary()->getLoadedAsset<FilterArray>(node["FilterArray"].as<Engine::AssetID>());
 		}
 
 		if (node["decimation"]) {
@@ -311,8 +328,8 @@ namespace RPLab {
 			out << YAML::Key << "SSHconnection" << YAML::Value << view->redpitaya->id;
 		}
 
-		if (view->filterarry) {
-			out << YAML::Key << "FilterArray" << YAML::Value << view->filterarry->id;
+		if (view->filterarray) {
+			out << YAML::Key << "FilterArray" << YAML::Value << view->filterarray->id;
 		}
 
 		out << YAML::Key << "phaseview" << YAML::Value << view->phaseview;

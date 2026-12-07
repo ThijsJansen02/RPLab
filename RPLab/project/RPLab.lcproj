@@ -7,20 +7,11 @@ openviews:
         entities:
           - components:
               Tag:
-                name: filterarray_magnitude
+                name: filterarray
                 id: 1037153293
               IIR filter array:
                 filterarray: 48234800
                 drawphase: 0
-          - components:
-              Tag:
-                name: filterarray_phase
-                id: 2826739304
-              IIR filter array:
-                drawphase: 1
-          - components:
-              2D Grid PLT:
-                Grid: No data
       sceneid: 3659152737
       logx: 1
       logy: 0
@@ -28,7 +19,7 @@ openviews:
       yunit: dB
       xlock: 3737159407
       camera:
-        domain: [4.2412124, 5.3264756, 3.5466087, -0.53881705]
+        domain: [4.136337, 5.181554, 6.630766, -8.093087]
         position: [0, 0]
   - viewname: Plot view
     viewdisplayname: Phase
@@ -38,14 +29,11 @@ openviews:
         entities:
           - components:
               Tag:
-                name: filterarray_phase
-                id: 516892700
+                name: filterarray
+                id: 1024658188
               IIR filter array:
                 filterarray: 48234800
                 drawphase: 1
-          - components:
-              2D Grid PLT:
-                Grid: No data
       sceneid: 3011747638
       logx: 1
       logy: 0
@@ -53,7 +41,7 @@ openviews:
       yunit: rad
       xlock: 2420722443
       camera:
-        domain: [4.2412124, 5.3264756, 0.15316395, -0.15708719]
+        domain: [4.136337, 5.181554, 4.1649756, -6.344015]
         position: [0, 0]
   - viewname: Red Pitaya DSP
     viewdisplayname: Red Pitaya DSP
@@ -64,6 +52,17 @@ openviews:
       magview: 2420722443
       decimation: 4
       autoupdate: false
+  - viewname: Scene Hierarchy View
+    viewdisplayname: Scene Hierarchy View
+    instanceid: 915841039
+    viewdata: 3659152737
+  - viewname: Python Shell
+    viewdisplayname: Python Shell
+    instanceid: 2641669136
+    viewdata:
+      shellbgcolor: [0, 0, 0, 1]
+      messages:
+        []
 includedassets:
   - descriptionid: 29865986986789675
     includedassets:

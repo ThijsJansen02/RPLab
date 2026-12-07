@@ -252,7 +252,7 @@ namespace RPLab {
 		bool32 r = false;
 
 		r |= DragReal64("Cutoff (Hz)", &params->cutoff, speed_mul * params->cutoff);
-		r |= DragReal64("Q factor", &params->Qfactor, speed_mul * params->Qfactor);
+		r |= DragReal64("Q Factor", &params->Qfactor, speed_mul * params->Qfactor);
 		r |= DragReal64("Gain (dB)", &params->Gain, speed_mul * params->Gain);
 
 		return r;
@@ -262,7 +262,7 @@ namespace RPLab {
 		bool32 r = false;
 
 		r |= DragReal64("Cutoff (Hz)", &params->cutoff, speed_mul * params->cutoff);
-		r |= DragReal64("Q factor", &params->Qfactor, speed_mul * params->Qfactor);
+		r |= DragReal64("Q Factor", &params->Qfactor, speed_mul * params->Qfactor);
 
 		return r;
 	}
@@ -271,10 +271,10 @@ namespace RPLab {
 		bool32 r = false;
 
 		r |= DragReal64("Cutoff (Hz)", &params->cutoff, speed_mul * params->cutoff);
-		r |= DragReal64("Q factor", &params->Qfactor, speed_mul * params->Qfactor);
+		r |= DragReal64("Q Factor", &params->Qfactor, speed_mul * params->Qfactor);
 
-		r |= DragReal64("anti Cutoff (Hz)", &params->a_cutoff, speed_mul * params->a_cutoff);
-		r |= DragReal64("anti Q factor", &params->a_Qfactor, speed_mul * params->a_Qfactor);
+		r |= DragReal64("Anti Cutoff (Hz)", &params->a_cutoff, speed_mul * params->a_cutoff);
+		r |= DragReal64("Anti Q Factor", &params->a_Qfactor, speed_mul * params->a_Qfactor);
 
 		return r;
 	}

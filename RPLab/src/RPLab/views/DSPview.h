@@ -15,7 +15,7 @@ namespace RPLab {
 		bool32 firstframe;
 		uint32 server;
 		
-		FilterArray* filterarry;
+		FilterArray* filterarray;
 
 		PH::LabCore::ViewID phaseview;
 		PH::LabCore::ViewID magnitudeview;
