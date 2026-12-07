@@ -1,86 +1,69 @@
 openviews:
-  - viewname: Scene Hierarchy View
-    viewdisplayname: Scene Hierarchy View
-    instanceid: 509503774
-    viewdata: 0
-  - viewname: Red Pitaya DSP
-    viewdisplayname: Red Pitaya DSP
-    instanceid: 3151175274
-    viewdata:
-      SSHconnection: 1248383718
-      FilterArray: 48234800
-      phaseview: 2573710884
-      magview: 2092459566
-      decimation: 4
-      autoupdate: false
-  - viewname: Scene Hierarchy View
-    viewdisplayname: Scene Hierarchy View
-    instanceid: 2507548288
-    viewdata: 0
   - viewname: Plot view
     viewdisplayname: Magnitude
-    instanceid: 2092459566
+    instanceid: 2420722443
     viewdata:
       scene:
         entities:
           - components:
               Tag:
-                name: filter array
-                id: 4136441917
+                name: filterarray_magnitude
+                id: 1037153293
               IIR filter array:
                 filterarray: 48234800
                 drawphase: 0
           - components:
               Tag:
-                name: "grid & data frame"
-                id: 301292158
-              Data Frame:
-                xcolumn: 0
-                ycolumn: 1
-                dataframe: 3765775531
+                name: filterarray_phase
+                id: 2826739304
+              IIR filter array:
+                drawphase: 1
           - components:
               2D Grid PLT:
                 Grid: No data
-      sceneid: 4164660914
-      logx: 0
+      sceneid: 3659152737
+      logx: 1
       logy: 0
       xunit: Hz
       yunit: dB
-      xlock: 2573710884
+      xlock: 3737159407
       camera:
-        domain: [40320.61, 60372.49, 0.9822035, -2.3763714]
+        domain: [4.2412124, 5.3264756, 3.5466087, -0.53881705]
         position: [0, 0]
   - viewname: Plot view
     viewdisplayname: Phase
-    instanceid: 2573710884
+    instanceid: 3737159407
     viewdata:
       scene:
         entities:
           - components:
               Tag:
-                name: Grid
-                id: 1718455593
+                name: filterarray_phase
+                id: 516892700
+              IIR filter array:
+                filterarray: 48234800
+                drawphase: 1
           - components:
-              {}
-          - components:
-              Tag:
-                name: Data Frame
-                id: 2629460598
               2D Grid PLT:
                 Grid: No data
-              Data Frame:
-                xcolumn: 0
-                ycolumn: 2
-                dataframe: 3765775531
-      sceneid: 314387489
-      logx: 0
+      sceneid: 3011747638
+      logx: 1
       logy: 0
       xunit: Hz
       yunit: rad
-      xlock: 2092459566
+      xlock: 2420722443
       camera:
-        domain: [40320.61, 60372.49, 57.141113, -82.99041]
+        domain: [4.2412124, 5.3264756, 0.15316395, -0.15708719]
         position: [0, 0]
+  - viewname: Red Pitaya DSP
+    viewdisplayname: Red Pitaya DSP
+    instanceid: 3858368389
+    viewdata:
+      FilterArray: 48234800
+      phaseview: 3737159407
+      magview: 2420722443
+      decimation: 4
+      autoupdate: false
 includedassets:
   - descriptionid: 29865986986789675
     includedassets:

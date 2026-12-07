@@ -233,6 +233,10 @@ namespace RPLab {
 	void checkUpdatePhaseView(View* dspview, ViewID viewid) {
 	
 		LabCorePLT::PlotView* plotview = getPlotView(viewid);
+		if (!plotview) {
+			return;
+		}
+
 		entt::entity ent = LabCore::getEntityByTag(&plotview->scene, phase_entity_tag);
 	
 		if (ent == entt::null) {
@@ -251,6 +255,10 @@ namespace RPLab {
 
 	void checkUpdateMagView(View* dspview, ViewID viewid) {
 		LabCorePLT::PlotView* plotview = getPlotView(viewid);
+		if (!plotview) {
+			return;
+		}
+		
 		entt::entity ent = LabCore::getEntityByTag(&plotview->scene, mag_entity_tag);
 
 		if (ent == entt::null) {
