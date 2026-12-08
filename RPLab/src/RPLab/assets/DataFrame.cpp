@@ -248,7 +248,6 @@ namespace RPLab
 
 			DataFrameSceneComponent& comp = scene->registry.get<DataFrameSceneComponent>(ent);
 
-
 			if (comp.frame) {
 				uint32 samplecount = comp.frame->rowcount;
 
@@ -268,7 +267,7 @@ namespace RPLab
 						sample.x = log10(sample.x);
 					}
 
-					renderer->drawLine(lastsample, sample, 4.0f, thickness, glm::mat2(properties->cameraproperties.worldtoscreen), glm::vec4(1.0f));
+					renderer->drawLine(lastsample, sample, 4.0f, thickness, glm::mat2(properties->cameraproperties.worldtoscreen), glm::vec4(1.0f, 1.0f, 0.0f, 1.0f));
 
 					lastsample = sample;
 				}

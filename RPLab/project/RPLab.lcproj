@@ -12,6 +12,8 @@ openviews:
               IIR filter array:
                 filterarray: 48234800
                 drawphase: 0
+                invert: 1
+                offset: -20
       sceneid: 3659152737
       logx: 1
       logy: 0
@@ -19,7 +21,7 @@ openviews:
       yunit: dB
       xlock: 3737159407
       camera:
-        domain: [4.136337, 5.181554, 6.630766, -8.093087]
+        domain: [1.0834303, 10.487982, 20.913546, -33.319824]
         position: [0, 0]
   - viewname: Plot view
     viewdisplayname: Phase
@@ -34,14 +36,16 @@ openviews:
               IIR filter array:
                 filterarray: 48234800
                 drawphase: 1
+                invert: 1
+                offset: -20
       sceneid: 3011747638
       logx: 1
       logy: 0
       xunit: Hz
-      yunit: rad
+      yunit: deg
       xlock: 2420722443
       camera:
-        domain: [4.136337, 5.181554, 4.1649756, -6.344015]
+        domain: [1.0834303, 10.487982, 231.70033, -183.69019]
         position: [0, 0]
   - viewname: Red Pitaya DSP
     viewdisplayname: Red Pitaya DSP
@@ -52,17 +56,12 @@ openviews:
       magview: 2420722443
       decimation: 4
       autoupdate: false
+      invert: true
+      offset: -20
   - viewname: Scene Hierarchy View
     viewdisplayname: Scene Hierarchy View
     instanceid: 915841039
     viewdata: 3659152737
-  - viewname: Python Shell
-    viewdisplayname: Python Shell
-    instanceid: 2641669136
-    viewdata:
-      shellbgcolor: [0, 0, 0, 1]
-      messages:
-        []
 includedassets:
   - descriptionid: 29865986986789675
     includedassets:

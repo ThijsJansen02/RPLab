@@ -22,20 +22,19 @@ namespace RPLab {
 
 	const char* Biquad4xFilename = "Biquad24bit4x.bit.bin";
 
-	void checkUpdatePhaseView(View* dspview, ViewID viewid);
-	void checkUpdateMagView(View* dspview, ViewID viewid);
+	void checkUpdateView(View* dspview, ViewID viewid, bool phase);
 
 	void checkUpdatePlotViews(View* dspview) {
-		checkUpdatePhaseView(dspview, dspview->phaseview);
-		checkUpdateMagView(dspview, dspview->magnitudeview);
+		checkUpdateView(dspview, dspview->phaseview, true);
+		checkUpdateView(dspview, dspview->magnitudeview, false);
 	}
 
 	void drawServerConnectionUI(View* view) {
 
-		view->redpitaya = PH::ImGuiext::assetSelecter<LabCoreSSH::Connection>("red pitaya", view->redpitaya, "select connection", LabCore::getAssetLibrary());
+		view->redpitaya = PH::ImGuiext::assetSelecter<LabCoreSSH::Connection>("Red Pitaya", view->redpitaya, "Select Connection", LabCore::getAssetLibrary());
 		ImGui::SameLine();
 
-		if (ImGui::Button("create")) {
+		if (ImGui::Button("Create")) {
 			LabCoreSSH::openCreateConnectionPopup();
 		}
 
@@ -76,21 +75,32 @@ namespace RPLab {
 		ImGui::SeparatorText("Display Settings");
 		
 		if (ImGui::TreeNodeEx("Settings")) {
+			PH::bool32 updateViews = false;
 
 			LabCore::ViewID oldviewid = view->phaseview;
 			view->phaseview = LabCore::ImGuiext::viewSelector("Phase View", view->phaseview, LabCorePLT::PlotView::getViewTypeName());
-			if (view->phaseview != oldviewid) {
-				checkUpdatePhaseView(view, view->phaseview);
-			}
+			updateViews |= view->phaseview != oldviewid;
 
 			oldviewid = view->magnitudeview;
 			view->magnitudeview = LabCore::ImGuiext::viewSelector("Magnitude View", view->magnitudeview, LabCorePLT::PlotView::getViewTypeName());
-			if (view->magnitudeview != oldviewid) {
-				checkUpdateMagView(view, view->magnitudeview);
-			}
+			updateViews |= view->magnitudeview != oldviewid;
 
 			// TODO: add dataframes to plot view
-			auto dataframes = LabCore::getAssetLibrary()->getAllIdentifiersOfType<RPLab::DataFrame>();
+			//auto dataframes = LabCore::getAssetLibrary()->getAllIdentifiersOfType<RPLab::DataFrame>();
+
+			updateViews |= ImGui::Checkbox("Invert Filter", &view->invert);
+			{
+				checkUpdateView(view, view->phaseview, true);
+				checkUpdateView(view, view->magnitudeview, false);
+			}
+
+			updateViews |= PH::LabCore::ImGuiext::DragReal64("Offset (Hz)", &view->offset, 5e-3);
+
+			if (updateViews)
+			{
+				checkUpdateView(view, view->phaseview, true);
+				checkUpdateView(view, view->magnitudeview, false);
+			}
 
 			ImGui::TreePop();
 		}
@@ -154,7 +164,7 @@ namespace RPLab {
 	PH::bool32 onRenderFilterCreate(Engine::AssetLibrary* assets) {
 
 		if (openFilterCreatePopup) {
-			ImGui::OpenPopup("Create filter");
+			ImGui::OpenPopup("Create Filter");
 			openFilterCreatePopup = false;
 		}
 
@@ -169,7 +179,7 @@ namespace RPLab {
 			ImVec2(0.5f, 0.5f)
 		);
 
-		if (ImGui::BeginPopupModal("Create filter", nullptr, ImGuiWindowFlags_NoResize)) {
+		if (ImGui::BeginPopupModal("Create Filter", nullptr, ImGuiWindowFlags_NoResize)) {
 			static Engine::String directory = Engine::String::create("assets/IIRFilters");
 			static Engine::String name = Engine::String::create("filter");
 			
@@ -177,7 +187,7 @@ namespace RPLab {
 			PH::ImGuiext::Input("Filename", &name);
 
 
-			if (ImGui::Button("create")) {
+			if (ImGui::Button("Create")) {
 				directory.replace('\\', '/');
 				Engine::String filepath = Engine::String::create(directory.getC_Str()).append("/").append(name.getC_Str());
 				Base::setExtension(&filepath, FilterArray::getExtension());
@@ -217,6 +227,8 @@ namespace RPLab {
 		view->filterarray = nullptr;
 		view->decimation = 1;
 		view->autoupdate = false;
+		view->invert = false;
+		view->offset = 0.0;
 		view->firstframe = true;
 		return true;
 	}
@@ -247,30 +259,7 @@ namespace RPLab {
 
 	const char* filterarray_entity_tag = "filterarray";
 
-	void checkUpdatePhaseView(View* dspview, ViewID viewid) {
-	
-		LabCorePLT::PlotView* plotview = getPlotView(viewid);
-		if (!plotview) {
-			return;
-		}
-
-		entt::entity ent = LabCore::getEntityByTag(&plotview->scene, filterarray_entity_tag);
-	
-		if (ent == entt::null) {
-			ent = LabCore::createEntity(&plotview->scene, filterarray_entity_tag);
-		}
-
-		if (!LabCore::hasComponent<FilterArraySceneComponent>(&plotview->scene, ent)) {
-			LabCore::addComponent<FilterArraySceneComponent>(&plotview->scene, ent, {});
-		}
-
-		FilterArraySceneComponent* comp = &LabCore::getComponent<FilterArraySceneComponent>(&plotview->scene, ent);
-
-		comp->filterarray = dspview->filterarray;
-		comp->phase = true;
-	}
-
-	void checkUpdateMagView(View* dspview, ViewID viewid) {
+	void checkUpdateView(View* dspview, ViewID viewid, bool phase) {
 		LabCorePLT::PlotView* plotview = getPlotView(viewid);
 		if (!plotview) {
 			return;
@@ -289,7 +278,9 @@ namespace RPLab {
 		FilterArraySceneComponent* comp = &LabCore::getComponent<FilterArraySceneComponent>(&plotview->scene, ent);
 
 		comp->filterarray = dspview->filterarray;
-		comp->phase = false;
+		comp->phase = phase;
+		comp->invert = dspview->invert;
+		comp->offset = dspview->offset;
 	}
 
 	static PH::bool32 deserializeView(View* data, const YAML::Node& node) {
@@ -311,6 +302,15 @@ namespace RPLab {
 		if (node["autoupdate"]) {
 			data->autoupdate = node["autoupdate"].as<bool>();
 		}
+
+		if (node["invert"]) {
+			data->invert = node["invert"].as<bool>();
+		}
+
+		if (node["offset"]) {
+			data->offset = node["offset"].as<real64>();
+		}
+
 		if (node["phaseview"]) {
 			data->phaseview = node["phaseview"].as<LabCore::ViewID>();
 		}
@@ -337,6 +337,9 @@ namespace RPLab {
 
 		out << YAML::Key << "decimation" << YAML::Value << view->decimation;
 		out << YAML::Key << "autoupdate" << YAML::Value << view->autoupdate;
+		out << YAML::Key << "invert" << YAML::Value << view->invert;
+		out << YAML::Key << "offset" << YAML::Value << view->offset;
+
 		out << YAML::EndMap;
 		return true;
 	}

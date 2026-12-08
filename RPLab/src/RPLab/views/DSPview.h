@@ -22,6 +22,8 @@ namespace RPLab {
 
 		bool autoupdate;
 		int32 decimation;
+		bool invert;
+		real64 offset;
 	};
 
 	LabCore::ViewDescription createDSPviewDescription();

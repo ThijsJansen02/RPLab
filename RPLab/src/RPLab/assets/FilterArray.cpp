@@ -2,6 +2,7 @@
 #include <LabCore/LabCoreAPI.h>
 #include <Engine/imgui/extensions.h>
 #include <labcore-plt/views/PlotView.h>
+#include <numbers>
 
 namespace RPLab {
 
@@ -101,7 +102,8 @@ namespace RPLab {
 		}
 
 		out << YAML::Key << "drawphase" << YAML::Value << FAcomp.phase;
-
+		out << YAML::Key << "invert" << YAML::Value << FAcomp.invert;
+		out << YAML::Key << "offset" << YAML::Value << FAcomp.offset;
 
 		out << YAML::EndMap;
 		
@@ -121,6 +123,14 @@ namespace RPLab {
 			FAcomp.phase = in["drawphase"].as<bool32>();
 		}
 
+		if (in["invert"]) {
+			FAcomp.invert = in["invert"].as<bool32>();
+		}
+
+		if (in["offset"]) {
+			FAcomp.offset = in["offset"].as<real64>();
+		}
+
 		scene->registry.emplace<FilterArraySceneComponent>(entity, FAcomp);
 		
 		return true;
@@ -129,6 +139,8 @@ namespace RPLab {
 	bool32 addFAcomponent(entt::entity entity, LabCore::Scene* scene) {
 		FilterArraySceneComponent comp{};
 		comp.phase = false;
+		comp.invert = false;
+		comp.offset = 0.0;
 		comp.filterarray = nullptr;
 		scene->registry.emplace<FilterArraySceneComponent>(entity, comp);
 		return true;
@@ -229,16 +241,22 @@ namespace RPLab {
 		}
 	}
 
-	void drawFilterArray(const FilterArray& filterarray, LabCore::Scene::Properties* properties, bool drawphase) {
+	constexpr double PI = std::numbers::pi;
+
+	void drawFilterArray(const FilterArraySceneComponent& filterComponent, LabCore::Scene::Properties* properties) {
+		FilterArray* filterarray = filterComponent.filterarray;
 
 		LabCorePLT::PlotView::Settings* settings = LabCorePLT::getCurrentPlotViewSettings();
-		Engine::ArrayList<IIRcoefficients_2nd_Order> filtercoeffs = Engine::ArrayList<IIRcoefficients_2nd_Order>::create(filterarray.filters.getCount());
+		Engine::ArrayList<IIRcoefficients_2nd_Order> filtercoeffs = Engine::ArrayList<IIRcoefficients_2nd_Order>::create(filterarray->filters.getCount());
 
-		for (auto& filter : filterarray.filters) {
+		for (auto& filter : filterarray->filters) {
 			filtercoeffs.pushBack(RPLab::getIIRcoefficients(filter));
 		}
 
 		Engine::BatchRenderer2D* renderer = LabCore::getRenderer2D();
+
+		const PH::int64 sign = (filterComponent.invert) ? -1 : 1;
+		const PH::real64 offset = filterComponent.offset;
 
 		glm::vec2 lastsample = { 0.0, 0.0 };
 
@@ -255,12 +273,12 @@ namespace RPLab {
 			}
 
 			glm::vec2 newsample = { 0.0f, 0.0f };
-			if (drawphase) {
+			if (filterComponent.phase) {
 				real64 out = 0.0f;
 				for (auto& c : filtercoeffs) {
 					out -= filterPhase(x_hz, c);
 				}
-				newsample = { x, out };
+				newsample = { x, sign * 180/PI * out };
 			}
 			else {
 				real64 out = 1.0;
@@ -268,7 +286,7 @@ namespace RPLab {
 					out *= filterMagnitude(x_hz, c);
 				}
 
-				newsample = { x, 20 * log10f(out) };
+				newsample = { x, sign * 20 * log10f(out) + offset };
 			}
 
 			//Engine::INFO << "prev: " << lastsample.x << "new: " << newsample.x << "\n";
@@ -292,7 +310,7 @@ namespace RPLab {
 				continue;
 			}
 
-			drawFilterArray(*FAcomp->filterarray, properties, FAcomp->phase);
+			drawFilterArray(*FAcomp, properties);
 
 			if (!FAcomp->phase) {
 				drawFilterArrayHandles(*FAcomp->filterarray, &properties->cameraproperties, (uint32)ent);

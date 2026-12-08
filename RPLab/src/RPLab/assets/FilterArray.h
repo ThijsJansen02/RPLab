@@ -36,6 +36,8 @@ namespace RPLab {
 
 		static PH::LabCore::SceneComponentDescription createDescription();
 		PH::bool32 phase;
+		PH::bool32 invert;
+		PH::real64 offset;
 		FilterArray* filterarray;
 	};
 }
