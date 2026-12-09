@@ -352,8 +352,8 @@ namespace RPLab {
 							return true;
 						}
 
-						filterindex++;
 					}
+					filterindex++;
 				}
 			}
 		}

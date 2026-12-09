@@ -32,7 +32,7 @@ openviews:
       yunit: dB
       xlock: 3737159407
       camera:
-        domain: [3.814694, 4.490105, 54.79453, -13.603793]
+        domain: [3.6827707, 4.997169, 51.874317, -16.692125]
         position: [0, 0]
   - viewname: Plot view
     viewdisplayname: Phase
@@ -67,7 +67,7 @@ openviews:
       yunit: deg
       xlock: 2420722443
       camera:
-        domain: [3.814694, 4.490105, 270.37122, -894.70636]
+        domain: [3.6827707, 4.997169, 270.37122, -894.70636]
         position: [0, 0]
   - viewname: Red Pitaya DSP
     viewdisplayname: Red Pitaya DSP

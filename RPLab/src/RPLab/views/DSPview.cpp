@@ -247,10 +247,15 @@ namespace RPLab {
 
 			DataFrameReference* rmref = nullptr;
 
+			uint32 index = 0;
 			for(auto& dfref : view->opendataframes) {
+				ImGui::PushID(index++);
+
 				if (drawDataFrameUI(view, dfref)) {
 					rmref = &dfref;
 				}
+
+				ImGui::PopID();
 			}
 
 			if (rmref) {
