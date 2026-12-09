@@ -5,6 +5,8 @@
 #include <labcore-scene/assets/scene.h>
 #include "assets/DataFrame.h"
 
+#include "python/rppython.h"
+
 
 namespace RPLab {
 	PH::bool32 onRenderFilterCreate(Engine::AssetLibrary* assets);
@@ -26,5 +28,7 @@ extern "C" {
 		LabCore::addOnRenderCallback(RPLab::onRenderFilterCreate);
 
 		LabCore::addImportAssetCallback(".csv", RPLab::importDataFrameFromCSVcallback);
+
+		RPLab::initRPPython();
 	}
 }

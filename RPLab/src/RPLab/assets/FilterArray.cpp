@@ -148,6 +148,8 @@ namespace RPLab {
 
 
 	int32 draggingfilter = -1;
+	bool32 draggingfilter_antiresonance = false;
+
 	real32 linethickness = 0.7;
 
 	bool32 drawFAcomponentUI(entt::entity entity, LabCore::Scene* scene) {
@@ -207,9 +209,10 @@ namespace RPLab {
 			if (!Engine::Events::isMouseButtonPressed(PH_LMBUTTON)) {
 				draggingfilter = -1;
 			}
+
 			else {
 				glm::vec2 mpws = getWorldSpaceMousePos();
-			
+
 				if (settings->logx) {
 					mpws.x = Base::powReal32(10.0f, mpws.x);
 				}
@@ -218,8 +221,25 @@ namespace RPLab {
 					mpws.y = Base::powReal32(10.0f, mpws.y);
 				}
 
-				filterarray.filters[draggingfilter].params.cqg.cutoff = mpws.x;
-				filterarray.filters[draggingfilter].params.cqg.Gain = mpws.y;
+				IIRFilter* filter = &filterarray.filters[draggingfilter];
+
+				if (filter->type == FilterType::NOTCH) {
+					filter->params.cqg.cutoff = mpws.x;
+					filter->params.cqg.Gain = mpws.y;
+				}
+
+				if (filter->type == FilterType::RESONANCE_ANTI_RESONANCE) {
+					if (draggingfilter_antiresonance) {
+						filter->params.rap.a_cutoff = mpws.x;
+						filter->params.rap.a_Qfactor = mpws.y;
+					}
+
+					else {
+						filter->params.rap.cutoff = mpws.x;
+						filter->params.rap.Qfactor = -mpws.y;
+					}
+				}
+
 			}
 
 		}
@@ -233,10 +253,21 @@ namespace RPLab {
 
 				glm::vec2 radius = glm::inverse(glm::mat2(cameraproperties->worldtoscreen)) * glm::vec2(filterarrayhandlessize);
 				renderer->drawCircle(handleposition, 0.0f, radius, id);
+			}
 
+			if (f.type == FilterType::RESONANCE_ANTI_RESONANCE) {
+				glm::vec2 c1 = { f.params.rap.cutoff, -f.params.rap.Qfactor };
+				glm::vec2 c2 = { f.params.rap.a_cutoff, f.params.rap.a_Qfactor };
 
+				if (settings->logx) {
+					c1.x = log10f(c1.x);
+					c2.x = log10f(c2.x);
+				}
 
-				//renderer->drawLine({ handleposition.x, domain.bottom }, { handleposition.x, domain.top }, 2.0f, 0.7f, glm::mat2(renderproperties->camera.worldtoscreen), glm::vec4(1.0f));
+				glm::vec2 radius = glm::inverse(glm::mat2(cameraproperties->worldtoscreen)) * glm::vec2(filterarrayhandlessize);
+				renderer->drawCircle(glm::vec3(c1, 2.0f), 0.0f, radius, id);
+				renderer->drawCircle(glm::vec3(c2, 2.0f), 0.0f, radius, id);
+			
 			}
 		}
 	}
@@ -326,6 +357,46 @@ namespace RPLab {
 		return d < radius;
 	}
 
+	real32 dx = 5.0f;
+
+	bool32 mouseOnNotchFilter(const IIRFilter& f, const glm::vec2& mousepos_ss) {
+		glm::vec2 pos = { f.params.cqg.cutoff, f.params.cqg.Gain };
+
+		if (LabCorePLT::getCurrentPlotViewSettings()->logx) {
+			pos.x = log10f(pos.x);
+		}
+
+		pos = LabCore::getCurrentSceneProperties()->cameraproperties.worldtoscreen * glm::vec4(pos, 0.0f, 1.0f);
+
+		if (inCircle(mousepos_ss, pos, filterarrayhandlessize)) {
+			return true;
+		}
+		return false;
+	}
+
+	bool32 mouseOnRAPFilter(const IIRFilter& f, const glm::vec2& mousepos_ss, bool32 antiresonance) {
+		glm::vec2 c1 = glm::vec2(f.params.rap.cutoff, -f.params.rap.Qfactor);
+		glm::vec2 c2 = glm::vec2(f.params.rap.a_cutoff, f.params.rap.a_Qfactor);
+
+		if (LabCorePLT::getCurrentPlotViewSettings()->logx) {
+			c1.x = log10f(c1.x);
+			c2.x = log10f(c2.x);
+		}
+
+		c1 = LabCore::getCurrentSceneProperties()->cameraproperties.worldtoscreen * glm::vec4(c1, 0.0f, 1.0f);
+		c2 = LabCore::getCurrentSceneProperties()->cameraproperties.worldtoscreen * glm::vec4(c2, 0.0f, 1.0f);
+
+		if (antiresonance) {
+			return inCircle(mousepos_ss, c2, filterarrayhandlessize);
+		}
+
+		else {
+			return inCircle(mousepos_ss, c1, filterarrayhandlessize);
+		}
+
+		return false;
+	}
+
 	static bool32 componentOnEvent(entt::entity entity, Scene* sc, const PH::Platform::Event& e) {
 		
 		auto& comp = sc->registry.get<FilterArraySceneComponent>(entity);
@@ -339,20 +410,25 @@ namespace RPLab {
 				uint32 filterindex = 0;
 				for (auto& f : comp.filterarray->filters) {
 					if (f.type == FilterType::NOTCH) {
-						glm::vec2 pos = { f.params.cqg.cutoff, f.params.cqg.Gain };
-
-						if (LabCorePLT::getCurrentPlotViewSettings()->logx) {
-							pos.x = log10f(pos.x);
-						}
-
-						pos = LabCore::getCurrentSceneProperties()->cameraproperties.worldtoscreen * glm::vec4(pos, 0.0f, 1.0f);
-
-						if (inCircle(mousepos_ss, pos, filterarrayhandlessize)) {
+						if (mouseOnNotchFilter(f, mousepos_ss)) {
 							draggingfilter = filterindex;
 							return true;
 						}
-
 					}
+
+					if (f.type == FilterType::RESONANCE_ANTI_RESONANCE) {
+						if (mouseOnRAPFilter(f, mousepos_ss, false)) {
+							draggingfilter = filterindex;
+							draggingfilter_antiresonance = false;
+							return true;
+						}
+						if (mouseOnRAPFilter(f, mousepos_ss, true)) {
+							draggingfilter = filterindex;
+							draggingfilter_antiresonance = true;
+							return true;
+						}
+					}
+
 					filterindex++;
 				}
 			}
@@ -365,17 +441,8 @@ namespace RPLab {
 			for (auto& f : comp.filterarray->filters) {
 				if (f.type == FilterType::NOTCH) {
 					
-					glm::vec2 pos = { f.params.cqg.cutoff, f.params.cqg.Gain };
-
-					if (LabCorePLT::getCurrentPlotViewSettings()->logx) {
-						pos.x = log10f(pos.x);
-					}
-
-					pos = LabCore::getCurrentSceneProperties()->cameraproperties.worldtoscreen * glm::vec4(pos, 0.0f, 1.0f);
-
-					if (inCircle(mousepos_ss, pos, filterarrayhandlessize)) {
+					if(mouseOnNotchFilter(f, mousepos_ss)) {
 						int16 delta = (int16)(void*)e.lparam;
-
 						f.params.cqg.Qfactor += scrollspeed * f.params.cqg.Qfactor * delta;
 						return true;
 					}
