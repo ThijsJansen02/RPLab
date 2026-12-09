@@ -5,12 +5,11 @@
 #include <labcore-ssh/views/ConnectionView.h>
 #include "../assets/DataFrame.h"
 
+#include <Engine/utils.h>
+
 #include <LabCore/imgui/extensions.h>
 
 #include <labcore-plt/views/PlotView.h>
-
-#include <labcore-plt/views/PlotView.h>
-
 #include "RpServerConnection.h"
 
 
@@ -66,13 +65,202 @@ namespace RPLab {
 
 #define FPGA_SAMPLESPEED 125000000
 
+	LabCorePLT::PlotView* getPlotView(ViewID viewid);
+
+	const char* dataframepath = "assets/dataframes";
+	
+	bool32 ckeckUpdateDateFrameReference(View* view, DataFrameReference* ref);
+
+	void importDataFrame(View* view) {
+
+		char buffer[256];
+		if (!Engine::getFileNameFileDialog("*.csv", buffer, 256)) {
+			return;
+		}
+
+		Base::SubString csvfilepath = Base::SubString(buffer);
+		
+		DataFrame* df = importDataFrameFromCSV(LabCore::getAssetLibrary(), buffer);
+		DataFrameReference ref{};
+		ref.displaycolor = glm::vec4(1.0f);
+		ref.df = df;
+		ref.magentity = 0;
+		ref.phaseentity = 0;
+		ref.magcolumn = 1;
+		ref.phasecolumn = 2;
+
+		ckeckUpdateDateFrameReference(view, &ref);
+		
+		view->opendataframes.pushBack(ref);
+	}
+
+	bool32 ckeckUpdateFrameReferenceForPlotview(LabCorePLT::PlotView* view, DataFrameReference* ref, uint32 ycolumn, Engine::UUID* uuid, bool32 invertY, real64 offsetY) {
+		if (view) {
+			auto entity = getEntityByID(&view->scene, *uuid);
+
+			//if there does not exist an entity with the given ID, create the entity
+			if (entity == entt::null) {
+				entity = LabCore::createEntity(&view->scene, "dataframe");
+				*uuid = LabCore::getEntityUUID(&view->scene, entity);
+			}
+
+			if (!LabCore::hasComponent<DataFrameSceneComponent>(&view->scene, entity)) {
+				LabCore::addComponent<DataFrameSceneComponent>(&view->scene, entity, {});
+			}
+
+			auto& comp = LabCore::getComponent<DataFrameSceneComponent>(&view->scene, entity);
+			comp.frame = ref->df;
+			comp.xcolumn = 0;
+			comp.ycolumn = ycolumn;
+			comp.color = ref->displaycolor;
+			comp.invertY = invertY;
+			comp.offsetY = offsetY;
+			return true;
+		}
+		return false;
+	}
+
+	/// <summary>
+	/// updates the scenecomponents of the given dataframe reference. returns true if an update orrured, false if nothing changed
+	/// </summary>
+	/// <param name="view"></param>
+	/// <param name="ref"></param>
+	/// <returns></returns>
+	bool32 ckeckUpdateDateFrameReference(View* view, DataFrameReference* ref) {
+		if (!ref->df) {
+			return false;
+		}
+
+		LabCorePLT::PlotView* phaseview = getPlotView(view->phaseview);
+		LabCorePLT::PlotView* magview = getPlotView(view->magnitudeview);
+
+		bool32 result = false;
+
+		result |= ckeckUpdateFrameReferenceForPlotview(phaseview, ref, ref->phasecolumn, &ref->phaseentity, false, 0.0);
+		result |= ckeckUpdateFrameReferenceForPlotview(magview, ref, ref->magcolumn, &ref->magentity, ref->maginvertY, ref->magoffsetY);
+
+		return result;
+	}
+
+	bool32 removeDataReferenceFromPlotViews(View* view, DataFrameReference* ref) {
+		LabCorePLT::PlotView* phaseview = getPlotView(view->phaseview);
+		LabCorePLT::PlotView* magview = getPlotView(view->magnitudeview);
+
+		if (phaseview) {
+			auto ent = getEntityByID(&phaseview->scene, ref->phaseentity);
+			if (ent != entt::null) {
+				LabCore::destroyEntity(&phaseview->scene, ent);
+			}
+		}
+
+		if (phaseview) {
+			auto ent = getEntityByID(&magview->scene, ref->magentity);
+			if (ent != entt::null) {
+				LabCore::destroyEntity(&magview->scene, ent);
+			}
+		}
+		return true;
+	}
+
+	void removeDataFramesFromView(LabCorePLT::PlotView* view) {
+		for (auto ent : view->scene.registry.view<DataFrameSceneComponent>()) {
+			view->scene.registry.destroy(ent);
+		}
+	}
+
+	/// <summary>
+	/// draws the UI for a dataframereference, returns true if the dataframe is requested to be deleted
+	/// </summary>
+	/// <param name="view"></param>
+	/// <param name="dfref"></param>
+	/// <returns></returns>
+	static PH::bool32 drawDataFrameUI(View* view, DataFrameReference& dfref) {
+		bool32 invalid = false;
+		
+		auto olddf = dfref.df;
+		dfref.df = PH::ImGuiext::assetSelecter<DataFrame>("data frame", dfref.df, "select dataframe", LabCore::getAssetLibrary());
+		if (dfref.df != olddf) {
+			invalid = true;
+		}
+
+		ImGui::SameLine();
+		if (ImGui::Button("X")) {
+			return true;
+		}
+
+		if (!dfref.df) {
+			return false;
+		}
+
+		if (ImGui::TreeNodeEx("Settings")) {
+			invalid |= ImGui::ColorEdit4("color", (float*)&dfref.displaycolor);
+
+			invalid |= ImGui::Checkbox("Invert Mag Y", (bool*)&dfref.maginvertY);
+			//ImGui::SameLine(); 
+			invalid |= ImGui::DragScalar("Offset Mag Y", ImGuiDataType_Double, &dfref.magoffsetY, 1.0f);
+
+			uint32 oldcolumn = dfref.phasecolumn;
+			dfref.phasecolumn = drawColumnSelector("phase column", dfref.df, dfref.phasecolumn);
+			invalid |= (oldcolumn != dfref.phasecolumn);
+
+			oldcolumn = dfref.magcolumn;
+			dfref.magcolumn = drawColumnSelector("mag column", dfref.df, dfref.magcolumn);
+			invalid |= (oldcolumn != dfref.magcolumn);
+			ImGui::TreePop();
+		}
+
+
+		if (invalid) {
+			ckeckUpdateDateFrameReference(view, &dfref);
+		}
+		return false;
+	}
+
 	static PH::bool32 drawView(View* view) {
 
 		ImGui::SeparatorText("Red Pitaya Server");
 
 		drawServerConnectionUI(view);
 
-		ImGui::SeparatorText("Display Settings");
+		ImGui::SeparatorText("Display");
+
+		if (ImGui::TreeNode("DataFrames")) {
+			if (ImGui::Button("Import Data Frame from CSV")) {
+				importDataFrame(view);
+			}
+
+			ImGui::SameLine();
+
+			if (ImGui::Button("add existing data frame")) {
+				DataFrameReference dref{};
+				dref.displaycolor = glm::vec4(1.0f);
+				dref.magcolumn = 1;
+				dref.phasecolumn = 2;
+				dref.magentity = 0;
+				dref.phaseentity = 0;
+				dref.df = nullptr;
+
+				view->opendataframes.pushBack(dref);
+			}
+
+			ImGui::SeparatorText("Open dataframes");
+
+			DataFrameReference* rmref = nullptr;
+
+			for(auto& dfref : view->opendataframes) {
+				if (drawDataFrameUI(view, dfref)) {
+					rmref = &dfref;
+				}
+			}
+
+			if (rmref) {
+				removeDataReferenceFromPlotViews(view, rmref);
+				view->opendataframes.remove(rmref);
+			}
+			
+
+			ImGui::TreePop();
+		}
 		
 		if (ImGui::TreeNodeEx("Settings")) {
 			PH::bool32 updateViews = false;
@@ -85,6 +273,19 @@ namespace RPLab {
 			view->magnitudeview = LabCore::ImGuiext::viewSelector("Magnitude View", view->magnitudeview, LabCorePLT::PlotView::getViewTypeName());
 			updateViews |= view->magnitudeview != oldviewid;
 
+			if (ImGui::Button("remove all dataframes")) {
+				auto phaseview = getPlotView(view->phaseview);
+				if (phaseview) {
+					removeDataFramesFromView(phaseview);
+				}
+
+				auto magview = getPlotView(view->magnitudeview);
+				if (magview) {
+					removeDataFramesFromView(magview);
+				}
+
+			}
+
 			// TODO: add dataframes to plot view
 			//auto dataframes = LabCore::getAssetLibrary()->getAllIdentifiersOfType<RPLab::DataFrame>();
 
@@ -94,7 +295,7 @@ namespace RPLab {
 				checkUpdateView(view, view->magnitudeview, false);
 			}
 
-			updateViews |= PH::LabCore::ImGuiext::DragReal64("Offset (Hz)", &view->offset, 5e-3);
+			updateViews |= PH::LabCore::ImGuiext::dragReal64("Offset (Hz)", &view->offset, 5e-3);
 
 			if (updateViews)
 			{
@@ -230,6 +431,8 @@ namespace RPLab {
 		view->invert = false;
 		view->offset = 0.0;
 		view->firstframe = true;
+
+		view->opendataframes = Engine::ArrayList<DataFrameReference>::create();
 		return true;
 	}
 
@@ -283,6 +486,53 @@ namespace RPLab {
 		comp->offset = dspview->offset;
 	}
 
+	static DataFrameReference deserializeDataframeReference(YAML::Node in) {
+		DataFrameReference r{};
+		
+		if (in["dataframe"]) {
+			r.df = LabCore::getAssetLibrary()->getLoadedAsset<DataFrame>(in["dataframe"].as<Engine::AssetID>());
+		}
+
+		try {
+			r.displaycolor = in["displaycolor"].as<glm::vec4>();
+			r.magentity = in["magentity"].as<Engine::UUID>();
+			r.phaseentity = in["phaseentity"].as<Engine::UUID>();
+			r.phasecolumn = in["phasecolumn"].as <Engine::UUID>();
+			r.magcolumn = in["magcolumn"].as<Engine::UUID>();
+			r.maginvertY = in["maginvertY"].as<bool32>();
+			r.magoffsetY = in["magoffsetY"].as<real64>();
+		}
+		catch (...) {
+			return r;
+		}
+
+		return r;
+	}
+
+	static PH::bool32 serializeDataFrameRef(YAML::Emitter& out, const DataFrameReference& df) {
+		out << YAML::BeginMap;
+
+		if (df.df) {
+			out << YAML::Key << "dataframe" << YAML::Value << df.df->id;
+		}
+
+		out << YAML::Key << "phaseentity" << YAML::Value << df.phaseentity;
+		out << YAML::Key << "magentity" << YAML::Value << df.magentity;
+
+		out << YAML::Key << "phasecolumn" << YAML::Value << df.phasecolumn;
+		out << YAML::Key << "magcolumn" << YAML::Value << df.magcolumn;
+
+		out << YAML::Key << "displaycolor" << YAML::Value << df.displaycolor;
+
+		out << YAML::Key << "maginvertY" << YAML::Value << df.maginvertY;
+		out << YAML::Key << "magoffsetY" << YAML::Value << df.magoffsetY;
+
+
+		out << YAML::EndMap;
+
+		return true;
+	}
+
 	static PH::bool32 deserializeView(View* data, const YAML::Node& node) {
 		
 		instantiateView(data);
@@ -319,8 +569,16 @@ namespace RPLab {
 			data->magnitudeview = node["magview"].as<LabCore::ViewID>();
 		}
 
+		if (node["opendataframes"]) {
+			for (auto n : node["opendataframes"]) {
+				data->opendataframes.pushBack(deserializeDataframeReference(n));
+			}
+		}
+
 		return true;
 	}
+
+	
 
 	static PH::bool32 serializeView(View* view, YAML::Emitter& out) {
 		out << YAML::BeginMap;
@@ -331,6 +589,16 @@ namespace RPLab {
 		if (view->filterarray) {
 			out << YAML::Key << "FilterArray" << YAML::Value << view->filterarray->id;
 		}
+		
+		out << YAML::Key << "opendataframes" << YAML::Value << YAML::BeginSeq;
+
+		for (const auto& df : view->opendataframes) {
+
+			out << YAML::Value;
+			serializeDataFrameRef(out, df);
+		}
+
+		out << YAML::EndSeq;
 
 		out << YAML::Key << "phaseview" << YAML::Value << view->phaseview;
 		out << YAML::Key << "magview" << YAML::Value << view->magnitudeview;

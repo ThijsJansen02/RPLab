@@ -357,6 +357,33 @@ namespace RPLab {
 				}
 			}
 		}
+
+		real32 scrollspeed = 0.001f;
+
+		if (e.type == PH_EVENT_TYPE_MOUSE_SCROLLED) {
+			glm::vec2 mousepos_ss = getViewMousePos();
+			for (auto& f : comp.filterarray->filters) {
+				if (f.type == FilterType::NOTCH) {
+					
+					glm::vec2 pos = { f.params.cqg.cutoff, f.params.cqg.Gain };
+
+					if (LabCorePLT::getCurrentPlotViewSettings()->logx) {
+						pos.x = log10f(pos.x);
+					}
+
+					pos = LabCore::getCurrentSceneProperties()->cameraproperties.worldtoscreen * glm::vec4(pos, 0.0f, 1.0f);
+
+					if (inCircle(mousepos_ss, pos, filterarrayhandlessize)) {
+						int16 delta = (int16)(void*)e.lparam;
+
+						f.params.cqg.Qfactor += scrollspeed * f.params.cqg.Qfactor * delta;
+						return true;
+					}
+				}
+			}
+
+		}
+
 		return false;
 	}
 

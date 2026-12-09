@@ -2,6 +2,7 @@
 #include <imgui.h>
 #include <Base/Datastructures/HashMap.h>
 #include <Engine/Engine.h>
+#include <Engine/imgui/extensions.h>
 #include <LabCore/imgui/extensions.h>
 
 namespace RPLab {
@@ -234,9 +235,9 @@ namespace RPLab {
 	bool32 drawCQG(IIRFilter::CQG* params) {
 		bool32 r = false;
 
-		r |= PH::LabCore::ImGuiext::DragReal64("Cutoff (Hz)", &params->cutoff, speed_mul * params->cutoff);
-		r |= PH::LabCore::ImGuiext::DragReal64("Q Factor", &params->Qfactor, speed_mul * params->Qfactor);
-		r |= PH::LabCore::ImGuiext::DragReal64("Gain (dB)", &params->Gain, speed_mul * params->Gain);
+		r |= PH::LabCore::ImGuiext::dragReal64("Cutoff (Hz)", &params->cutoff, speed_mul * params->cutoff);
+		r |= PH::LabCore::ImGuiext::dragReal64("Q Factor", &params->Qfactor, speed_mul * params->Qfactor);
+		r |= PH::LabCore::ImGuiext::dragReal64("Gain (dB)", &params->Gain, speed_mul * params->Gain);
 
 		return r;
 	}
@@ -244,8 +245,8 @@ namespace RPLab {
 	bool32 drawCQ(IIRFilter::CQG* params) {
 		bool32 r = false;
 
-		r |= PH::LabCore::ImGuiext::DragReal64("Cutoff (Hz)", &params->cutoff, speed_mul * params->cutoff);
-		r |= PH::LabCore::ImGuiext::DragReal64("Q Factor", &params->Qfactor, speed_mul * params->Qfactor);
+		r |= PH::LabCore::ImGuiext::dragReal64("Cutoff (Hz)", &params->cutoff, speed_mul * params->cutoff);
+		r |= PH::LabCore::ImGuiext::dragReal64("Q Factor", &params->Qfactor, speed_mul * params->Qfactor);
 
 		return r;
 	}
@@ -253,11 +254,11 @@ namespace RPLab {
 	bool32 drawRAP(IIRFilter::RAP* params) {
 		bool32 r = false;
 
-		r |= PH::LabCore::ImGuiext::DragReal64("Cutoff (Hz)", &params->cutoff, speed_mul * params->cutoff);
-		r |= PH::LabCore::ImGuiext::DragReal64("Q Factor", &params->Qfactor, speed_mul * params->Qfactor);
+		r |= PH::LabCore::ImGuiext::dragReal64("Cutoff (Hz)", &params->cutoff, speed_mul * params->cutoff);
+		r |= PH::LabCore::ImGuiext::dragReal64("Q Factor", &params->Qfactor, speed_mul * params->Qfactor);
 
-		r |= PH::LabCore::ImGuiext::DragReal64("Anti Cutoff (Hz)", &params->a_cutoff, speed_mul * params->a_cutoff);
-		r |= PH::LabCore::ImGuiext::DragReal64("Anti Q Factor", &params->a_Qfactor, speed_mul * params->a_Qfactor);
+		r |= PH::LabCore::ImGuiext::dragReal64("Anti Cutoff (Hz)", &params->a_cutoff, speed_mul * params->a_cutoff);
+		r |= PH::LabCore::ImGuiext::dragReal64("Anti Q Factor", &params->a_Qfactor, speed_mul * params->a_Qfactor);
 
 		return r;
 	}
@@ -270,11 +271,11 @@ namespace RPLab {
 		ImGui::Text(label); 
 		ImGui::PushID(hash);
 		ImGui::SameLine(); 
-		r |= PH::LabCore::ImGuiext::DragReal64("Real", &complex->real, complex->real * speed_mul);
+		r |= PH::LabCore::ImGuiext::dragReal64("Real", &complex->real, complex->real * speed_mul);
 		ImGui::PopID();
 		ImGui::PushID(hash + 1);
 		ImGui::SameLine(); 
-		r |= PH::LabCore::ImGuiext::DragReal64("Imag", &complex->imag, complex->imag * speed_mul);
+		r |= PH::LabCore::ImGuiext::dragReal64("Imag", &complex->imag, complex->imag * speed_mul);
 		ImGui::PopID();
 		ImGui::PopItemWidth();
 
@@ -298,9 +299,9 @@ namespace RPLab {
 		bool32 r = false;
 
 		ImGui::Text(label); 
-		ImGui::SameLine(); r |= PH::LabCore::ImGuiext::DragReal64("0", &coeffs[0], coeffs[0] * speed_mul);
-		ImGui::SameLine(); r |= PH::LabCore::ImGuiext::DragReal64("1", &coeffs[1], coeffs[1] * speed_mul);
-		ImGui::SameLine(); r |= PH::LabCore::ImGuiext::DragReal64("2", &coeffs[2], coeffs[2] * speed_mul);
+		ImGui::SameLine(); r |= PH::LabCore::ImGuiext::dragReal64("0", &coeffs[0], coeffs[0] * speed_mul);
+		ImGui::SameLine(); r |= PH::LabCore::ImGuiext::dragReal64("1", &coeffs[1], coeffs[1] * speed_mul);
+		ImGui::SameLine(); r |= PH::LabCore::ImGuiext::dragReal64("2", &coeffs[2], coeffs[2] * speed_mul);
 
 		ImGui::PopItemWidth();
 		ImGui::PopID();

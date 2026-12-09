@@ -29,7 +29,23 @@ namespace RPLab {
 
 	DataFrame createDataFrameFromCSVPath(PH::Base::SubString path);
 
+	/// <summary>
+	/// imports a data frame into the assetlibrary based on the file path, the assetpath will be assets/dataframes/<filename>.lcdataframe
+	/// </summary>
+	/// <param name="lib">the asset library that the asset should be added to</param>
+	/// <param name="filepath">the filepath of the csv that is the source for the dataframe</param>
+	/// <returns></returns>
+	DataFrame* importDataFrameFromCSV(PH::Engine::AssetLibrary* lib, const char* filepath);
 	PH::bool32 importDataFrameFromCSVcallback(PH::Engine::AssetLibrary* lib, const char* filepath);
+
+	/// <summary>
+	/// draws an imgui column selector for the available collumns
+	/// </summary>
+	/// <param name="label">the label that is attached to the selector</param>
+	/// <param name="frame">the data frame that the columns are part of</param>
+	/// <param name="current">the currently selected column index</param>
+	/// <returns></returns>
+	PH::uint32 drawColumnSelector(const char* label, DataFrame* frame, PH::uint32 current);
 
 	//scene component that draws a representation of the filter
 	struct DataFrameSceneComponent {
@@ -41,6 +57,11 @@ namespace RPLab {
 		static PH::LabCore::SceneComponentDescription createDescription();
 		PH::uint32 xcolumn;
 		PH::uint32 ycolumn;
+
+		PH::real64 offsetY;
+		PH::bool32 invertY;
+		glm::vec4 color;
+
 		DataFrame* frame;
 	};
 

@@ -105,7 +105,7 @@ namespace RPLab
 		return {};
 	}
 
-	bool32 importDataFrameFromCSVcallback(PH::Engine::AssetLibrary* lib, const char* filepath) {
+	DataFrame* importDataFrameFromCSV(PH::Engine::AssetLibrary* lib, const char* filepath) {
 
 		auto* df = Engine::Allocator::push<DataFrame>(createDataFrameFromCSVPath(Base::SubString::create(filepath)));
 
@@ -115,10 +115,20 @@ namespace RPLab
 
 		assetpath.replace('\\', '/');
 
-		lib->addAsset<DataFrame>(df, assetpath.getC_Str(), filename.getC_Str(), Engine::AssetFlagsBits::PH_ASSET_SERIALIZABLE);
+		lib->addAsset<DataFrame>(df, assetpath.getC_Str(), filename.getC_Str(), Engine::AssetFlagsBits::PH_ASSET_SERIALIZABLE)->assetdata;
 
+		Engine::String::destroy(&filename);
+		Engine::String::destroy(&assetpath);
+
+		return df;
+	}
+
+	bool32 importDataFrameFromCSVcallback(PH::Engine::AssetLibrary* lib, const char* filepath) {
+
+		importDataFrameFromCSV(lib, filepath);
 		return true;
 	}
+
 
 	static void deserialize(YAML::Node node, DataFrame* asset) {
 		if (node["source"]) {
@@ -156,6 +166,9 @@ namespace RPLab
 
 		out << YAML::Key << "xcolumn" << YAML::Value << comp.xcolumn;
 		out << YAML::Key << "ycolumn" << YAML::Value << comp.ycolumn;
+		out << YAML::Key << "color" << YAML::Value << comp.color;
+		out << YAML::Key << "invertY" << YAML::Value << comp.invertY;
+		out << YAML::Key << "offsetY" << YAML::Value << comp.offsetY;
 
 		if (comp.frame) {
 			out << YAML::Key << "dataframe" << YAML::Value << comp.frame->id;
@@ -176,6 +189,18 @@ namespace RPLab
 
 		if (in["ycolumn"]) {
 			comp.ycolumn = in["ycolumn"].as<uint32>();
+		}
+
+		if (in["color"]) {
+			comp.color = in["color"].as<glm::vec4>();
+		}
+
+		if (in["offsetY"]) {
+			comp.offsetY = in["offsetY"].as<real64>();
+		}
+
+		if (in["invertY"]) {
+			comp.invertY = in["invertY"].as<bool32>();
 		}
 
 		if (in["dataframe"]) {
@@ -260,6 +285,12 @@ namespace RPLab
 					lastsample.x = log10(lastsample.x);
 				}
 
+
+				if (comp.invertY) {
+					lastsample.y = -lastsample.y;
+				}
+				lastsample.y += comp.offsetY;
+
 				for (uint32 i = 1; i < samplecount; i++) {
 					glm::vec2 sample = { comp.frame->dataframe[comp.xcolumn * comp.frame->rowcount + i], comp.frame->dataframe[comp.ycolumn * comp.frame->rowcount + i] };
 
@@ -267,7 +298,14 @@ namespace RPLab
 						sample.x = log10(sample.x);
 					}
 
-					renderer->drawLine(lastsample, sample, 4.0f, thickness, glm::mat2(properties->cameraproperties.worldtoscreen), glm::vec4(1.0f, 1.0f, 0.0f, 1.0f));
+
+					if (comp.invertY) {
+						sample.y = -sample.y;
+					}
+
+					sample.y += comp.offsetY;
+					
+					renderer->drawLine(lastsample, sample, 4.0f, thickness, glm::mat2(properties->cameraproperties.worldtoscreen), comp.color);
 
 					lastsample = sample;
 				}

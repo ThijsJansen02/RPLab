@@ -7,13 +7,24 @@ openviews:
         entities:
           - components:
               Tag:
+                name: dataframe
+                id: 3627117051
+              Data Frame:
+                xcolumn: 0
+                ycolumn: 1
+                color: [1, 0, 0, 1]
+                invertY: 1
+                offsetY: 21
+                dataframe: 1757525731
+          - components:
+              Tag:
                 name: filterarray
-                id: 1037153293
+                id: 520593970
               IIR filter array:
                 filterarray: 48234800
                 drawphase: 0
-                invert: 1
-                offset: -20
+                invert: 0
+                offset: 0
       sceneid: 3659152737
       logx: 1
       logy: 0
@@ -21,7 +32,7 @@ openviews:
       yunit: dB
       xlock: 3737159407
       camera:
-        domain: [1.0834303, 10.487982, 20.913546, -33.319824]
+        domain: [3.814694, 4.490105, 54.79453, -13.603793]
         position: [0, 0]
   - viewname: Plot view
     viewdisplayname: Phase
@@ -31,13 +42,24 @@ openviews:
         entities:
           - components:
               Tag:
+                name: dataframe
+                id: 316614870
+              Data Frame:
+                xcolumn: 0
+                ycolumn: 2
+                color: [1, 0, 0, 1]
+                invertY: 0
+                offsetY: 0
+                dataframe: 1757525731
+          - components:
+              Tag:
                 name: filterarray
                 id: 1024658188
               IIR filter array:
                 filterarray: 48234800
                 drawphase: 1
-                invert: 1
-                offset: -20
+                invert: 0
+                offset: 0
       sceneid: 3011747638
       logx: 1
       logy: 0
@@ -45,66 +67,54 @@ openviews:
       yunit: deg
       xlock: 2420722443
       camera:
-        domain: [1.0834303, 10.487982, 231.70033, -183.69019]
+        domain: [3.814694, 4.490105, 270.37122, -894.70636]
         position: [0, 0]
   - viewname: Red Pitaya DSP
     viewdisplayname: Red Pitaya DSP
-    instanceid: 3858368389
+    instanceid: 94501690
     viewdata:
       FilterArray: 48234800
+      opendataframes:
+        - dataframe: 1757525731
+          phaseentity: 316614870
+          magentity: 3627117051
+          phasecolumn: 2
+          magcolumn: 1
+          displaycolor: [1, 0, 0, 1]
+          maginvertY: 1
+          magoffsetY: 21
       phaseview: 3737159407
       magview: 2420722443
-      decimation: 4
+      decimation: 1
       autoupdate: false
-      invert: true
-      offset: -20
-  - viewname: Scene Hierarchy View
-    viewdisplayname: Scene Hierarchy View
-    instanceid: 915841039
-    viewdata: 3659152737
+      invert: false
+      offset: 0
 includedassets:
   - descriptionid: 29865986986789675
     includedassets:
       - assetid: 48234800
         assetdescriptionid: 29865986986789675
-        filepath: assets/IIRFilters/ExampleIIR.rpfilterarray
+        filepath: C:/Users/Tjansen/Documents/RPLab/RPLab/project/assets/IIRFilters/ExampleIIR.rpfilterarray
         flags: 1
         references:
           - ExampleIIR
-      - assetid: 2275080926
-        assetdescriptionid: 29865986986789675
-        filepath: assets/IIRFilters//SecondExample.rpfilterarray
-        flags: 1
-        references:
-          - SecondExample
   - descriptionid: 8122762271555803
     includedassets:
       []
   - descriptionid: 29865986986789676
     includedassets:
-      - assetid: 3765775531
+      - assetid: 1757525731
         assetdescriptionid: 29865986986789676
-        filepath: assets/dataframes//04_25kHz_low_gain_20261127_135123_Traces.rpdataframe
+        filepath: C:/Users/Tjansen/Documents/RPLab/RPLab/project/assets/dataframes/steering_without_red_pitaya_20260428_171721_Traces.rpdataframe
         flags: 1
         references:
-          - /04_25kHz_low_gain_20261127_135123_Traces
+          - /steering_without_red_pitaya_20260428_171721_Traces
   - descriptionid: 6544691651984941516
     includedassets:
       []
   - descriptionid: 6498485161872
     includedassets:
-      - assetid: 1937277113
-        assetdescriptionid: 6498485161872
-        filepath: assets/SSH//rp-f083c2.local.lcssh
-        flags: 1
-        references:
-          - rp-f083c2.local
-      - assetid: 1248383718
-        assetdescriptionid: 6498485161872
-        filepath: assets/SSH/rp-f06d2e.local.lcssh
-        flags: 1
-        references:
-          - rp-f06d2e.local
+      []
   - descriptionid: 15876590110196968583
     includedassets:
       []
