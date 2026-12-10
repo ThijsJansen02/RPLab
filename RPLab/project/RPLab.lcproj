@@ -8,13 +8,13 @@ openviews:
           - components:
               Tag:
                 name: dataframe
-                id: 393675379
+                id: 1045926324
               Data Frame:
                 xcolumn: 0
                 ycolumn: 1
-                color: [1, 0, 0, 1]
+                color: [1, 0.5575221, 0, 1]
                 invertY: 1
-                offsetY: 5
+                offsetY: 18
                 dataframe: 1757525731
           - components:
               Tag:
@@ -26,13 +26,13 @@ openviews:
                 invert: 0
                 offset: 0
       sceneid: 3659152737
-      logx: 0
+      logx: 1
       logy: 0
       xunit: Hz
       yunit: dB
       xlock: 3737159407
       camera:
-        domain: [47176.016, 67777.24, 71.299904, -65.875786]
+        domain: [-0.54319704, 8.775265, 105.009186, -182.41039]
         position: [0, 0]
   - viewname: Plot view
     viewdisplayname: Phase
@@ -43,11 +43,11 @@ openviews:
           - components:
               Tag:
                 name: dataframe
-                id: 2568479985
+                id: 180132376
               Data Frame:
                 xcolumn: 0
                 ycolumn: 2
-                color: [1, 0, 0, 1]
+                color: [1, 0.5575221, 0, 1]
                 invertY: 0
                 offsetY: 0
                 dataframe: 1757525731
@@ -61,13 +61,13 @@ openviews:
                 invert: 0
                 offset: 0
       sceneid: 3011747638
-      logx: 0
+      logx: 1
       logy: 0
       xunit: Hz
       yunit: deg
       xlock: 2420722443
       camera:
-        domain: [47176.016, 67777.24, 270.37122, -894.70636]
+        domain: [-0.54319704, 8.775265, 220.83127, -851.3323]
         position: [0, 0]
   - viewname: Red Pitaya DSP
     viewdisplayname: Red Pitaya DSP
@@ -76,13 +76,13 @@ openviews:
       FilterArray: 48234800
       opendataframes:
         - dataframe: 1757525731
-          phaseentity: 2568479985
-          magentity: 393675379
+          phaseentity: 180132376
+          magentity: 1045926324
           phasecolumn: 2
           magcolumn: 1
-          displaycolor: [1, 0, 0, 1]
+          displaycolor: [1, 0.5575221, 0, 1]
           maginvertY: 1
-          magoffsetY: 5
+          magoffsetY: 18
       phaseview: 3737159407
       magview: 2420722443
       decimation: 1
@@ -98,7 +98,7 @@ includedassets:
     includedassets:
       - assetid: 48234800
         assetdescriptionid: 29865986986789675
-        filepath: C:/Users/Tjansen/Documents/RPLab/RPLab/project/assets/IIRFilters/ExampleIIR.rpfilterarray
+        filepath: assets/IIRFilters/ExampleIIR.rpfilterarray
         flags: 1
         references:
           - ExampleIIR
@@ -109,7 +109,7 @@ includedassets:
     includedassets:
       - assetid: 1757525731
         assetdescriptionid: 29865986986789676
-        filepath: C:/Users/Tjansen/Documents/RPLab/RPLab/project/assets/dataframes/steering_without_red_pitaya_20260428_171721_Traces.rpdataframe
+        filepath: assets/dataframes/steering_without_red_pitaya_20260428_171721_Traces.rpdataframe
         flags: 1
         references:
           - /steering_without_red_pitaya_20260428_171721_Traces

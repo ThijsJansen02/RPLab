@@ -1,4 +1,6 @@
 #pragma once
+#include <Engine/Engine.h>
+
 #include <Engine/AssetDescription.h>
 #include <Engine/AssetLibrary.h>
 #include <labcore-scene/assets/SCENE.H>
@@ -28,6 +30,8 @@ namespace RPLab {
 	};
 
 	DataFrame createDataFrameFromCSVPath(PH::Base::SubString path);
+
+	PH::int32 getColumnIndex(DataFrame* frame, const char* name);
 
 	/// <summary>
 	/// imports a data frame into the assetlibrary based on the file path, the assetpath will be assets/dataframes/<filename>.lcdataframe

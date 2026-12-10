@@ -30,6 +30,18 @@ namespace RPLab
 		return r;
 	}
 
+	int32 getColumnIndex(DataFrame* frame, const char* name) {
+
+		uint32 index = 0;
+		for(auto& cname : frame->columnnames) {
+			if (Base::stringCompare(cname.getC_Str(), name)) {
+				return index;
+			}
+		}
+
+		return -1;
+	}
+
 	DataFrame createDataFrameFromCSVPath(PH::Base::SubString path) {
 		PH::Platform::FileBuffer f{};
 		if (PH::Platform::loadFile(&f, path.getC_Str())) {

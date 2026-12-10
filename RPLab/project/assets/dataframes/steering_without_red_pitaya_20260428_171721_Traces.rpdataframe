@@ -1,9 +1,9 @@
 assetidentifier:
   assetid: 1757525731
   assetdescriptionid: 29865986986789676
-  filepath: C:/Users/Tjansen/Documents/RPLab/RPLab/project/assets/dataframes/steering_without_red_pitaya_20260428_171721_Traces.rpdataframe
+  filepath: assets/dataframes/steering_without_red_pitaya_20260428_171721_Traces.rpdataframe
   flags: 1
   references:
     - /steering_without_red_pitaya_20260428_171721_Traces
 asset:
-  source: C:/Users/Tjansen/Documents/RPLab/RPLab/project/assets/dataframes/sources/steering_without_red_pitaya_20260428_171721_Traces.csv
+  source: assets/dataframes/sources/steering_without_red_pitaya_20260428_171721_Traces.csv
