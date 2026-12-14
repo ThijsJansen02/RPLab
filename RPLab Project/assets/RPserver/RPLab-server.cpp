@@ -192,7 +192,8 @@ enum RequestType {
     CLOSE_CONNECTION = 0,
     CLOSE_SERVER = 1,
     RUN_BITFILE = 2,
-    SET_COEFFICIENTS = 3
+    SET_COEFFICIENTS = 3,
+    RESET_BIQUADS = 4
 };
 
 struct RequestHeader {
@@ -326,9 +327,15 @@ int main (int argc, char **argv) {
                     p++;
                 }
                 
-                toggleUserReset(gpio1);
+                //toggleUserReset(gpio1);
 
                 releaseShadowBuffer(gpio1);
+            }
+
+            if (h->type == RESET_BIQUADS) {
+                printf("resetting internal parameters");
+
+                toggleUserReset(gpio1);
             }
         }
 

@@ -73,14 +73,11 @@ namespace RPLab {
 
 	void importDataFrame(View* view) {
 
-		char buffer[256];
-		if (!Engine::getFileNameFileDialog("*.csv", buffer, 256)) {
-			return;
-		}
-
-		Base::SubString csvfilepath = Base::SubString(buffer);
+		Engine::String path = Engine::getRelativeFileNameFileDialog("*.csv", LabCore::getCurrentProjectDir().getC_Str());
 		
-		DataFrame* df = importDataFrameFromCSV(LabCore::getAssetLibrary(), buffer);
+		PH::Platform::setCurrentDirectory(LabCore::getCurrentProjectDir());
+
+		DataFrame* df = importDataFrameFromCSV(LabCore::getAssetLibrary(), path.getC_Str());
 		DataFrameReference ref{};
 		ref.displaycolor = glm::vec4(1.0f);
 		ref.df = df;
@@ -91,6 +88,7 @@ namespace RPLab {
 
 		ckeckUpdateDateFrameReference(view, &ref);
 		
+		Engine::String::destroy(&path);
 		view->opendataframes.pushBack(ref);
 	}
 
@@ -334,6 +332,10 @@ namespace RPLab {
 			if (ImGui::Button("Update Filter")) {
 				sendFilterArrayToServer24Bit(view->server, *view->filterarray, FPGA_SAMPLESPEED / view->decimation);
 			}
+			ImGui::SameLine();
+			if (ImGui::Button("Reset Filter")) {
+				sendResetRequestToServer(view->server);
+			}
 
 			// Select filter channel (routes other channel as feedthrough) - FPGA impl. uses two bits to switch input and/or output. b'00 switches neither, b'11 switches both.
 			Engine::ArrayList<CoefficientWritePair> writes = Engine::ArrayList<CoefficientWritePair>::create(1);
@@ -389,7 +391,7 @@ namespace RPLab {
 			static Engine::String directory = Engine::String::create("assets/IIRFilters");
 			static Engine::String name = Engine::String::create("filter");
 			
-			PH::ImGuiext::FilePath("Directory", &directory, "", LabCore::getCurrentProjectDir().getC_Str(), PH_DIALOG_PATHMUSTEXIST);
+			PH::ImGuiext::relativeFolder("Directory", &directory, LabCore::getCurrentProjectDir().getC_Str());
 			PH::ImGuiext::Input("Filename", &name);
 
 

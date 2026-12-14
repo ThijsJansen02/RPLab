@@ -186,11 +186,16 @@ namespace RPLab {
         return ConnectSocket;
     }
 
+    /// <summary>
+    /// red pitaya server
+    /// </summary>
+
     enum RequestType {
         CLOSE_CONNECTION = 0,
         CLOSE_SERVER = 1,
         RUN_BITFILE = 2,
-        SET_COEFFICIENTS = 3
+        SET_COEFFICIENTS = 3,
+        RESET_BIQUADS = 4
     };
 
     struct RequestHeader {
@@ -219,6 +224,15 @@ namespace RPLab {
         sendMessageOverSocket(serversocket, s.getArray());
 
         Base::Stream<Engine::Allocator>::destroy(&s);
+    }
+
+    void sendResetRequestToServer(uint32 socket) {
+        RequestHeader h;
+        h.type = RequestType::RESET_BIQUADS;
+        h.payload = sizeof(RequestHeader);
+        h.eor = sizeof(RequestHeader);
+
+        sendMessageOverSocket(socket, { (uint8*)&h, sizeof(RequestHeader) });
     }
 
     inline PH::int32 convertToFixedPoint24(real64 in) {

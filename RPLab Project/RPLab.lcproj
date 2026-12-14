@@ -1,0 +1,99 @@
+openviews:
+  - viewname: Red Pitaya DSP
+    viewdisplayname: Red Pitaya DSP
+    instanceid: 4202453639
+    viewdata:
+      FilterArray: 2612748843
+      opendataframes:
+        []
+      phaseview: 2610743809
+      magview: 64466874
+      decimation: 1
+      autoupdate: false
+      invert: false
+      offset: 0
+  - viewname: Plot view
+    viewdisplayname: Magnitude
+    instanceid: 64466874
+    viewdata:
+      scene:
+        entities:
+          - components:
+              {}
+          - components:
+              Tag:
+                name: filterarray
+                id: 2538747725
+              2D Grid PLT:
+                Grid: No data
+              IIR filter array:
+                filterarray: 2612748843
+                drawphase: 0
+                invert: 0
+                offset: 0
+      sceneid: 2793184767
+      logx: 1
+      logy: 0
+      xunit: Hz
+      yunit: dB
+      xlock: 2610743809
+      camera:
+        domain: [4.2871823, 4.3202214, 15.856923, -17.816113]
+        position: [0, 0]
+  - viewname: Plot view
+    viewdisplayname: Phase
+    instanceid: 2610743809
+    viewdata:
+      scene:
+        entities:
+          - components:
+              {}
+          - components:
+              Tag:
+                name: filterarray
+                id: 3886724151
+              2D Grid PLT:
+                Grid: No data
+              IIR filter array:
+                filterarray: 2612748843
+                drawphase: 1
+                invert: 0
+                offset: 0
+      sceneid: 3280275736
+      logx: 1
+      logy: 0
+      xunit: Hz
+      yunit: deg
+      xlock: 64466874
+      camera:
+        domain: [4.2871823, 4.3202214, 88.17714, -47.999783]
+        position: [0, 0]
+includedassets:
+  - descriptionid: 29865986986789675
+    includedassets:
+      - assetid: 2612748843
+        assetdescriptionid: 29865986986789675
+        filepath: assets/IIRFilters/ExampleFilter.rpfilterarray
+        flags: 1
+        references:
+          - ExampleFilter
+  - descriptionid: 8122762271555803
+    includedassets:
+      []
+  - descriptionid: 29865986986789676
+    includedassets:
+      []
+  - descriptionid: 6544691651984941516
+    includedassets:
+      []
+  - descriptionid: 6498485161872
+    includedassets:
+      - assetid: 2547567344
+        assetdescriptionid: 6498485161872
+        filepath: assets/SSH/rp-f06d2e.local.lcssh
+        flags: 1
+        references:
+          - rp-f06d2e.local
+  - descriptionid: 15876590110196968583
+    includedassets:
+      []

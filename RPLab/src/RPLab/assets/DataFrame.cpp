@@ -43,6 +43,7 @@ namespace RPLab
 	}
 
 	DataFrame createDataFrameFromCSVPath(PH::Base::SubString path) {
+
 		PH::Platform::FileBuffer f{};
 		if (PH::Platform::loadFile(&f, path.getC_Str())) {
 
@@ -113,8 +114,16 @@ namespace RPLab
 			return result;
 		}
 
-		PH_DEBUG_BREAK();
-		return {};
+
+		Engine::WARN << "Failed to create DataFrame from CSV: " << path << "\n";
+
+		DataFrame result;
+		result.columncount = 0;
+		result.rowcount = 0;
+		result.columnnames = Engine::ArrayList<Engine::String>::create(0);
+		result.dataframe = Engine::ArrayList<PH::real64>::create(0);
+		result.source_path = Engine::String::create(path);
+		return result;
 	}
 
 	DataFrame* importDataFrameFromCSV(PH::Engine::AssetLibrary* lib, const char* filepath) {

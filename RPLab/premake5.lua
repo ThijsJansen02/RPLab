@@ -97,3 +97,12 @@ project "RPLab"
 		defines "PH_DIST"
 		runtime "Release"
 		optimize "on"
+
+		debugdir ("%{wks.location}/bin/" .. outputdir .. "/Platform")
+
+	filter {"configurations:Dist", "system:windows"}
+		postbuildcommands 
+		{
+			'robocopy "%{wks.location}/RPLab Project" "%{wks.location}/bin/' .. outputdir .. '/Platform/RPLab Project" /E /XD "redpitaya-sysroot" /NFL /NDL /NJH /NJS /NC /NS',
+			'if %ERRORLEVEL% LEQ 7 exit /B 0'
+		}

@@ -25,6 +25,9 @@ namespace RPLab {
 		PH::uint32 value;
 	};
 #pragma pack(pop)
+
+	void sendResetRequestToServer(PH::uint32 socket);
+
 	void sendFilterArrayToServer24Bit(PH::uint32 serversocket, const RPLab::FilterArray& filter, PH::real64 targetsamplerate);
 	void sendCoefficientsToServer(PH::uint32 serversocket, PH::Base::Array<CoefficientWritePair> coefficients);
 }
