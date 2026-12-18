@@ -27,4 +27,4 @@ To build for visual studio 2026, supply "vs2026" as <target> to the premake buil
 ```
 buildconfig\\premake5 vs2026
 ```
-Now there should be a file name `RPLab.slnx` in your root directory. Open this file with Visual Studio to open the solution. To build a distributable version of the software, select "dist" as a configuration and build the solution with F5.
+Now there should be a solution file name `RPLab.slnx` in your root directory. Open this solution file with Visual Studio to open the solution. To build a distributable version of the RPLab, select "dist" as a configuration and build the solution with F5.
